@@ -26,12 +26,11 @@
     dalga: ['{r} dalgaya bindi, sörf tahtası yok ama stil var!'],
     top: ['{r} yoldaki yuvarlağa tosladı!'],
     gayzer: ['{r} deliğe denk geldi, asansör oldu!', 'Fışş! {r} havalandı!'],
-    uyandi: ['{r} akyuvarı uyandırdı!'],
     delme: ['{r} yumurtanın kapısında, zarı zorluyor!'],
     dolle: ['{r} İÇERİDE! Zar kapandı, yarış bitti!'],
   };
   // Öncelik: büyük olan ekrandakini keser
-  const PRI = { basla: 4, roket: 4, erken: 4, dolle: 6, delme: 3, dalgaUyari: 5, yakala: 3, vurus: 2, lider: 2, omuz: 1, supur: 1, tosla: 1, carpma: 1, yapis: 1, asit: 1, antikor: 1, havalan: 0, dalga: 1, top: 2, gayzer: 2, sikis: 3, girdap: 2, uyandi: 3, turbo: 1, kalkan: 1, enzim: 1, gecis: 0 };
+  const PRI = { basla: 4, roket: 4, erken: 4, dolle: 6, delme: 3, dalgaUyari: 5, yakala: 3, vurus: 2, lider: 2, omuz: 1, supur: 1, tosla: 1, carpma: 1, yapis: 1, asit: 1, antikor: 1, havalan: 0, dalga: 1, top: 2, gayzer: 2, sikis: 3, girdap: 2, turbo: 1, kalkan: 1, enzim: 1, gecis: 0 };
   const MINE = ['gecis', 'supur', 'tosla', 'antikor', 'dalga', 'turbo', 'kalkan', 'enzim', 'omuz', 'asit', 'delme', 'havalan', 'top', 'gayzer', 'sikis', 'girdap']; // sadece oyuncuya olunca
 
   SP.Announcer = function (el) {

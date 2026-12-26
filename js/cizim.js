@@ -65,6 +65,10 @@
       for (const [r, k] of [[15, '#a9a5bd'], [11, '#c9c6d6'], [6, '#e8e6f0'], [2.6, '#5d586f']]) { c.fillStyle = k; disc(c, -6, 0, r); c.fill(); if (r > 14) c.stroke(); }
     } else if (acc === 'kovboy') {
       c.fillStyle = '#a2652c'; oval(c, -6, 0, 15, 21); c.fill(); c.stroke(); c.fillStyle = '#5a2f18'; oval(c, -6, 0, 11.5, 10.5); c.fill(); c.fillStyle = '#c98848'; oval(c, -6, 0, 9.5, 8.5); c.fill(); c.strokeStyle = '#8a5524'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-12, 0); c.lineTo(0, 0); c.stroke();
+    } else if (acc === 'gul') { // tepeden: sarmal yapraklar, iki yeşil yaprak
+      c.fillStyle = '#4fae5c'; for (const [x, y, a] of [[-14, 5, 0.5], [6, 20, 1.2]]) { c.save(); c.translate(x, y); c.rotate(a); oval(c, 0, 0, 8, 4.4); c.fill(); c.stroke(); c.restore(); }
+      c.fillStyle = '#e01648'; c.beginPath(); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + 0.3, x = -3 + Math.cos(a) * 6.5, y = 11 + Math.sin(a) * 6.5; c.moveTo(x + 6.6, y); c.arc(x, y, 6.6, 0, TAU); } c.stroke(); c.fill(); disc(c, -3, 11, 7); c.fill();
+      c.strokeStyle = '#8f0828'; c.lineWidth = 2.2; c.beginPath(); for (let i = 0; i < 26; i++) { const a = i * 0.42, r = 0.8 + i * 0.32; c[i ? 'lineTo' : 'moveTo'](-3 + Math.cos(a) * r, 11 + Math.sin(a) * r); } c.stroke();
     } else if (acc === 'takke') {
       c.fillStyle = '#ffffff'; disc(c, -5, 0, 14.5); c.fill(); c.stroke(); c.fillStyle = '#5b7bd5'; c.beginPath(); c.moveTo(-5, -11); c.quadraticCurveTo(-24, -9, -29, 9); c.quadraticCurveTo(-20, 7, -14, 9); c.arc(-5, 0, 11, 2.4, -Math.PI / 2, true); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#ffffff'; disc(c, -29, 11, 4.6); c.fill(); c.stroke();
     } else if (acc === 'hale') {

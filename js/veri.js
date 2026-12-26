@@ -33,7 +33,7 @@
     kalp: 'M12 21.500C5 15.500 1.500 12.300 1.500 8A5.600 5.600 0 0 1 12 5.300 5.600 5.600 0 0 1 22.500 8c0 4.300-3.500 7.500-10.500 13.500z',
     biber: 'M14.200 5.200c-.2-1.800.8-3.400 2.800-4l.8 1.900c-.8.3-1.200.9-1.200 1.700 2.900.4 4.600 2.500 4.300 5.800C20.300 17 13.500 22 3 22.500c5-2.300 7.200-5.300 7.700-10.200.3-3.500 1.200-5.900 3.500-7.100z',
     virus: 'M10.700 1h2.600v3.100a8 8 0 0 1 3.300 1.400l2.200-2.200 1.900 1.900-2.200 2.200a8 8 0 0 1 1.400 3.300H23v2.600h-3.100a8 8 0 0 1-1.400 3.300l2.200 2.200-1.900 1.900-2.200-2.200a8 8 0 0 1-3.300 1.400V23h-2.600v-3.100a8 8 0 0 1-3.300-1.400l-2.200 2.200-1.900-1.900 2.200-2.200a8 8 0 0 1-1.400-3.300H1v-2.600h3.100a8 8 0 0 1 1.400-3.300L3.300 5.200l1.900-1.900 2.200 2.200a8 8 0 0 1 3.300-1.400zM9.300 8.500a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zM14.800 9a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600zM12.500 13.500a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400z',
-    ay: 'M20.800 15A9.800 9.800 0 1 1 9.700 2.200 8 8 0 0 0 20.800 15zM17 2.500h5v1.700L19.300 7.300H22V9h-5.200V7.300l2.700-3.100H17z',
+    ask: 'M12 20.600C6 15.700 3 12.900 3 9.300A4.700 4.700 0 0 1 12 7.100 4.700 4.700 0 0 1 21 9.300c0 3.600-3 6.400-9 11.300zM2.900 15.300L16.700 7.300 15.700 5.600 22.300 4.900 18.900 10.600 17.900 9 4.100 17 2.300 18.300.300 17.900 1.300 16.700.600 15.200z',
     fincan: 'M3 9h14v1.500h1.500a3.700 3.700 0 0 1 0 7.400h-2.100A6 6 0 0 1 11.500 21h-3A5.500 5.500 0 0 1 3 15.500zM17 12.700v3h1.400a1.500 1.500 0 0 0 0-3zM6.200 2h2v5h-2zM10.800 2h2v5h-2z',
     zar: 'M5 2.500h14A2.500 2.500 0 0 1 21.500 5v14a2.500 2.500 0 0 1-2.500 2.500H5A2.500 2.500 0 0 1 2.500 19V5A2.500 2.500 0 0 1 5 2.500zM7.500 5.700a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM16.500 5.700a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM12 10.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM7.500 14.700a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM16.500 14.700a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z',
   };
@@ -78,7 +78,7 @@
 
   SP.RENK_AD = { '#12b5a6': 'Turkuaz', '#ff5a5f': 'Mercan', '#2f7de1': 'Mavi', '#ffb300': 'Sarı', '#8a4be0': 'Mor', '#e84fa8': 'Pembe', '#5aa832': 'Yeşil', '#6b4a3a': 'Kahve', '#2b2f45': 'Gece', '#f2c230': 'Altın', '#f4eee2': 'İnci', '#b7e23b': 'Fosfor', '#a3122f': 'Vişne' };
   SP.COLORS = Object.keys(SP.RENK_AD);
-  SP.ACCS = { yok: 'Sade', kep: 'Kep', gozluk: 'Güneş gözlüğü', bandana: 'Bandana', papyon: 'Papyon', tac: 'Taç', kask: 'Kask', kulaklik: 'Kulaklık', pervane: 'Pervaneli şapka', simit: 'Can simidi', asci: 'Aşçı şapkası', viking: 'Viking miğferi', fanus: 'Dalgıç fanusu', hale: 'Hale', huni: 'Huni', kovboy: 'Kovboy şapkası', takke: 'Gece takkesi' }; // sıra bozulmasın: paylaşılan kodlar numarasını taşır
+  SP.ACCS = { yok: 'Sade', kep: 'Kep', gozluk: 'Güneş gözlüğü', bandana: 'Bandana', papyon: 'Papyon', tac: 'Taç', kask: 'Kask', kulaklik: 'Kulaklık', pervane: 'Pervaneli şapka', simit: 'Can simidi', asci: 'Aşçı şapkası', viking: 'Viking miğferi', fanus: 'Dalgıç fanusu', hale: 'Hale', huni: 'Huni', kovboy: 'Kovboy şapkası', takke: 'Gece takkesi', gul: 'Gül' }; // sıra bozulmasın: paylaşılan kodlar numarasını taşır
   SP.IZLER = { yok: 'İz yok', baloncuk: 'Baloncuk', yildiz: 'Yıldız', kalp: 'Kalp', gokkusagi: 'Gökkuşağı', alev: 'Alev', simsek: 'Şimşek' }; // kuyruk izi: yalnız süs
 
   SP.RIVALS = [

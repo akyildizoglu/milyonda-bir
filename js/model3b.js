@@ -53,6 +53,26 @@
     return out;
   });
 
+  // ───────── Kabarık kalp: düzlemi YZ, yüzü -X ve +X, yarıçapı 1 ─────────
+  const kalpEgri = (a) => [Math.sin(a) ** 3, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16 + 0.14];
+  M3.kalpGeo = function (nt = 26, nr = 5, kal = 0.5) {
+    const pos = [], idx = [], n = nr * 2;
+    for (let i = 0; i <= n; i++) for (let j = 0; j < nt; j++) { const f = (i / n) * Math.PI, [z, y] = kalpEgri((j / nt) * TAU); pos.push(-Math.cos(f) * kal, y * Math.sin(f), z * Math.sin(f)); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < nt; j++) { const a = i * nt + j, b = i * nt + ((j + 1) % nt); idx.push(a, b, a + nt, b, b + nt, a + nt); }
+    const g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.computeVertexNormals(); return g;
+  };
+  // Kalbin ön yüzünde (z, y) noktasının derinliği
+  const kalpOn = (z, y, kal) => { const d = Math.hypot(z, y - 0.14), a0 = Math.atan2(z, y - 0.14); let r = 1, en = 9; for (let i = 0; i < 240; i++) { const [q, v] = kalpEgri((i / 240) * TAU), f = Math.abs(Math.atan2(q, v - 0.14) - a0); if (f < en) { en = f; r = Math.hypot(q, v - 0.14); } } return -kal * Math.sqrt(Math.max(0.02, 1 - (d / r) ** 2)); };
+  // Gül: ağzı +Y'ye açılır, yarıçapı 1, dibinde iki yaprak
+  M3.gulGeo = function () {
+    const yap = new THREE.SphereGeometry(1, 7, 5), P = [];
+    for (const [n, r, y, egik, en, boy, renk, kay] of [[5, 0.62, 0.4, 0.62, 0.52, 0.56, '#e01648', 0], [4, 0.41, 0.58, 0.36, 0.42, 0.54, '#f02a5c', 0.5], [3, 0.2, 0.7, 0.16, 0.27, 0.46, '#c20d3a', 0.2]]) for (let i = 0; i < n; i++) { const a = ((i + kay) / n) * TAU; P.push([yap, renk, [Math.cos(a) * r, y, -Math.sin(a) * r], [0.13, boy, en], [0, a, -egik]]); }
+    P.push([yap, '#8f0828', [0, 0.86, 0], [0.13, 0.22, 0.13]]); for (const a of [0.4, 2.7]) P.push([yap, '#3f9a4e', [Math.cos(a) * 0.95, 0.06, -Math.sin(a) * 0.95], [0.5, 0.06, 0.26], [0, a, 0.2]]);
+    return donder(P);
+  };
+  // fuse dönüşü XYZ sırasıyla uygular; burada önce eğilip sonra çevrilsin
+  const donder = (P) => fuse(P.map(([g, c, p, s, r]) => { if (!r) return [g, c, p, s]; const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r[1], 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, r[2])))); return [g, c, p, s, [e.x, e.y, e.z]]; }));
+
   // ───────── Haritaların yuvarlanan engelleri: yarıçapı 1, yüzü -X'te (sana bakar) ─────────
   const TOP = {};
   // uzak: süs olarak uzakta yüzenlerin seyrek örgülü hâli
@@ -68,9 +88,13 @@
       alyuvar: fuse([[rbc, '#f0384f', [0, 0, 0], 1, [0, 0, P / 2]], [new THREE.TorusGeometry(0.62, 0.07, uzak ? 3 : 6, uzak ? 12 : 22), '#ff8a90', [-0.2, 0, 0], 1, [0, P / 2, 0]], [new THREE.TorusGeometry(0.62, 0.07, uzak ? 3 : 6, uzak ? 12 : 22), '#ff8a90', [0.2, 0, 0], 1, [0, P / 2, 0]]]),
       biber: fuse([[bib, '#f0231a'], [lo, '#3f9a2e', [0, 0.78, 0], [0.5, 0.2, 0.5]], [cyl, '#2f7d22', [0, 1.06, 0.06], [0.1, 0.5, 0.1], [0.3, 0, 0]], ...goz(-0.58, 0.32, 0.26, 0.23, 0.5), [xs, INK, [-0.62, -0.08, 0], [0.06, 0.09, 0.22]], [xs, '#ffd0a0', [-0.3, 0.5, -0.5], [0.09, 0.16, 0.08]]]),
       virus: fuse([[lo, '#7bcf3a', [0, 0, 0], 0.72], ...diken.flatMap(([x, y, z]) => { const m = new THREE.Vector3(x, y, z), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), m)); return [[cyl, '#4f9a24', [x * 0.82, y * 0.82, z * 0.82], [0.06, 0.34, 0.06], [e.x, e.y, e.z]], [xs, '#ff5f9e', [x, y, z], 0.15]]; }), ...goz(-0.62, 0.14, 0.27, 0.21, -0.5), [xs, INK, [-0.68, -0.24, 0], [0.07, 0.1, 0.26]], [xs, '#ffffff', [-0.72, -0.18, 0.1], [0.05, 0.06, 0.05]]]),
-      // Koyunun başı +X'te: gittiği yöne bakar
-      koyun: fuse([[lo, '#ffffff', [0, 0.05, 0], [0.84, 0.66, 0.62]], ...Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, y = 0.62 - (i / 16) * 0.95, q = Math.sqrt(Math.max(0, 1 - y * y)); return [xs, i % 3 ? '#ffffff' : '#e9edff', [Math.cos(a) * q * 0.68, y * 0.62 + 0.06, Math.sin(a) * q * 0.52], 0.3]; }),
-        [lo, '#3a3350', [0.92, 0.26, 0], [0.32, 0.36, 0.27]], [xs, '#ffffff', [0.74, 0.6, 0], [0.26, 0.2, 0.27]], ...[-1, 1].flatMap((k) => [[xs, '#3a3350', [0.8, 0.38, k * 0.34], [0.09, 0.07, 0.2], [k * 0.5, 0, 0]], [xs, '#ffffff', [1.14, 0.34, k * 0.14], 0.1], [xs, INK, [1.21, 0.34, k * 0.14], 0.055], ...[-0.42, 0.42].map((x) => [cyl, '#3a3350', [x, -0.72, k * 0.28], [0.1, 0.5, 0.1]])])]),
+      // Kırık kalp: ortasından çatlak, tepesi bantlı, keyifsiz
+      kalp: (() => {
+        const k = 0.52, on = (z, y, d = 0.02) => [kalpOn(z, y, k) - d, y, z], kutu = new THREE.BoxGeometry(1, 1, 1), cat = [[0, 0.42], [0.12, 0.26], [-0.1, 0.1], [0.1, -0.06], [-0.03, -0.18]];
+        const cizgi = cat.slice(1).map(([z, y], i) => { const [z0, y0] = cat[i]; return [kutu, INK, on((z + z0) / 2, (y + y0) / 2, 0), [0.08, Math.hypot(z - z0, y - y0) + 0.05, 0.065], [Math.atan2(z - z0, y - y0), 0, 0]]; });
+        return fuse([[M3.kalpGeo(uzak ? 14 : 30, uzak ? 3 : 6, k), '#f21d4e'], ...cizgi, ...goz(-0.47, 0.2, 0.38, 0.19, 0.5), [new THREE.TorusGeometry(0.17, 0.045, 5, 10, P), INK, on(0, -0.42), 1, [0, P / 2, 0]],
+          ...[-0.35, 1.1].map((a) => [lo, '#ffe3c2', on(0.6, 0.5, -0.01), [0.07, 0.25, 0.085], [a, 0, -0.45]]), [xs, '#ffb3c6', on(-0.55, 0.5, 0), [0.05, 0.15, 0.1], [-0.5, 0, 0]]]);
+      })(),
       cekirdek: fuse([[lo, '#7d4322', [0, 0, 0], [1.12, 0.86, 0.86]], ...[-1, 1].flatMap((k) => [[lo, '#2c1208', [0, 0, k * 0.5], [1.04, 0.085, 0.4]], [lo, '#a2623a', [0, 0.17, k * 0.42], [0.9, 0.1, 0.42]], [lo, '#a2623a', [0, -0.17, k * 0.42], [0.9, 0.1, 0.42]]])]),
     };
     return TOP[+uzak];
@@ -118,6 +142,8 @@
     } else if (id === 'takke') { // ucu ponponlu gece takkesi
       put(dome, '#5b7bd5', [-3, 8, 0], [17.4, 17, 18]); put(ring, '#ffffff', [-3, 9, 0], [17.2, 17.6, 30], [P2, 0, 0]); put(cone, '#5b7bd5', [-15, 24, 0], [11, 28, 11], [0, 0, 0.95]); put(cone, '#4967bd', [-28, 27, 0], [6, 18, 6], [0, 0, 2.0]);
       const f = mesh(small, plastic('#ffffff'), [-36, 23, 0], 5.4); f.userData.yuz = 23; g.add(f);
+    } else if (id === 'gul') { // kulağının arkasında bir gül
+      const f = mesh(M3.gulGeo(), accMat, [-7, 13, 13], 12, [0.85, 0, 0.1]); g.add(f);
     } else if (id === 'asci') {
       put(tube, '#ffffff', [-4, 18, 0], [13, 12, 13]); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; put(small, '#ffffff', [-4 + Math.cos(a) * 9, 28, Math.sin(a) * 9], 8.5); } put(small, '#ffffff', [-4, 31, 0], 9.5); put(ring, dark, [-4, 13, 0], [13.2, 13.2, 14], [P2, 0, 0]);
     }
@@ -232,27 +258,27 @@
   M3.antibody = () => new THREE.Mesh(yGeo, yMat);
 
   // ───────── Akyuvar polisi ─────────
-  const BEYAZ = '#f3ecff', cellBody = plastic(BEYAZ, { shininess: 40 }), cellMat = plastic('#ffffff', { vertexColors: true, shininess: 40 }); let hucreG = null;
-  let yazi = null; // 'DUR!' ve 'Zzz' bütün akyuvarlarda aynı doku
-  M3.cell = function () {
-    yazi = yazi || { dur: M3.label('DUR!', { color: '#ff2447', border: '#ffffff', size: 0.7 }), zzz: M3.label('Zzz', { color: '#ffffff', border: '#3a2f8c', size: 0.62 }) };
+  const BEYAZ = '#f3ecff', cellBody = plastic(BEYAZ, { shininess: 40 }), cellMat = plastic('#ffffff', { vertexColors: true, shininess: 40 }), kalpMat = plastic('#ff2e63', { shininess: 110 }); let hucreG = null;
+  let yazi = null; // 'DUR!' ve 'Canım!' bütün akyuvarlarda aynı doku
+  // asik: Sevgililer Günü'nün akyuvarı. Kalp gözlü, kaşları çatık değil, durdurmak değil sarılmak ister
+  M3.cell = function (asik) {
+    yazi = yazi || { dur: M3.label('DUR!', { color: '#ff2447', border: '#ffffff', size: 0.7 }), canim: M3.label('Canım!', { color: '#ff2e7a', border: '#ffffff', size: 0.7 }) };
     const g = new THREE.Group(), b = new THREE.Group(); g.add(b);
     if (!hucreG) {
       const lob = Array.from({ length: 11 }, (_, i) => { const a = i * 2.4, y = 0.35 + (i / 11) * 1.1, r = Math.sqrt(Math.max(0, 1 - (y - 0.95) ** 2)); return [small, BEYAZ, [Math.cos(a) * r * 0.9, y, Math.sin(a) * r * 0.95], 0.24]; }), yan = [-1, 1];
+      const govde = (sapka, yuz) => fuse([[ball, BEYAZ, [0, 0.95, 0], [0.95, 1, 1]], ...lob, ...yuz, [tube, sapka, [0, 1.92, 0], [0.62, 0.28, 0.62]], [tube, sapka, [0, 2.12, 0], [0.78, 0.16, 0.78]], [tube, INK, [0.42, 1.8, 0], [0.5, 0.05, 0.5]], [mini, '#ffc21f', [0.63, 1.98, 0], 0.13]]);
       hucreG = {
-        govde: fuse([[ball, BEYAZ, [0, 0.95, 0], [0.95, 1, 1]], ...lob, ...yan.map((s) => [box, INK, [0.98, 1.5, s * 0.34], [0.1, 0.09, 0.42], [s * -0.4, 0, 0]]), [tube, '#1d3f94', [0, 1.92, 0], [0.62, 0.28, 0.62]], [tube, '#1d3f94', [0, 2.12, 0], [0.78, 0.16, 0.78]], [tube, INK, [0.42, 1.8, 0], [0.5, 0.05, 0.5]], [mini, '#ffc21f', [0.63, 1.98, 0], 0.13]]),
-        acik: fuse(yan.flatMap((s) => [[small, '#ffffff', [0.8, 1.2, s * 0.34], 0.27], [mini, INK, [1.02, 1.2, s * 0.3], 0.13]])), kapali: fuse(yan.map((s) => [mini, INK, [0.94, 1.12, s * 0.34], [0.1, 0.05, 0.2]])),
+        govde: govde('#1d3f94', yan.map((s) => [box, INK, [0.98, 1.5, s * 0.34], [0.1, 0.09, 0.42], [s * -0.4, 0, 0]])), asikGovde: govde('#c2185b', yan.map((s) => [mini, '#ff9ebb', [0.86, 0.86, s * 0.56], [0.1, 0.1, 0.16]])), kalp: M3.kalpGeo(18, 4),
+        acik: fuse(yan.flatMap((s) => [[small, '#ffffff', [0.8, 1.2, s * 0.34], 0.27], [mini, INK, [1.02, 1.2, s * 0.3], 0.13]])), kalpGoz: fuse(yan.map((s) => [M3.kalpGeo(18, 4), '#ff1f55', [0.93, 1.26, s * 0.37], [0.34, 0.34, 0.34]])),
       };
     }
-    b.add(new THREE.Mesh(hucreG.govde, cellMat), mesh(ball, inkMat, [0, 0.95, 0], [1, 1.05, 1.05]));
-    const acik = new THREE.Mesh(hucreG.acik, cellMat), kapali = new THREE.Mesh(hucreG.kapali, cellMat); b.add(acik, kapali);
+    b.add(new THREE.Mesh(asik ? hucreG.asikGovde : hucreG.govde, cellMat), new THREE.Mesh(asik ? hucreG.kalpGoz : hucreG.acik, cellMat), mesh(ball, inkMat, [0, 0.95, 0], [1, 1.05, 1.05]));
     for (const s of [-1, 1]) { const arm = mesh(small, cellBody, [0.55, 0.75, s * 1.15], [0.34, 0.28, 0.4]); arm.userData.arm = s; b.add(arm); }
     const mouth = mesh(mini, inkFlat, [0.96, 0.78, 0], [0.12, 0.16, 0.24]); b.add(mouth);
-    const siren = mesh(small, glow('#ff2b4a'), [0, 2.32, 0], 0.17), stop = yazi.dur.clone(), zzz = yazi.zzz.clone(); stop.position.set(0, 3, 0); b.add(siren, stop, zzz);
+    const siren = mesh(small, glow('#ff2b4a'), [0, 2.32, 0], 0.17), stop = (asik ? yazi.canim : yazi.dur).clone(), kalpler = asik ? [0, 0.5].map(() => mesh(hucreG.kalp, kalpMat, null, 0)) : []; stop.position.set(0, 3, 0); siren.visible = !asik; b.add(siren, stop, ...kalpler);
     return { group: g, update(t, c) {
-      const full = c.state === 'hazim', chase = !!c.prey && !full && !c.uyku, w = Math.sin(t * (chase ? 11 : c.uyku ? 1.7 : 4) + c.ph) * (c.uyku ? 1.8 : 1);
-      acik.visible = !c.uyku; kapali.visible = !!c.uyku;
-      zzz.visible = !!c.uyku; if (c.uyku) { const q = (t * 0.45 + c.ph) % 1; zzz.position.set(0, 2.5 + q * 0.9, 0.5 + Math.sin(q * 5) * 0.25); siren.visible = false; } else siren.visible = true;
+      const full = c.state === 'hazim', chase = !!c.prey && !full, w = Math.sin(t * (chase ? 11 : 4) + c.ph);
+      kalpler.forEach((m, i) => { const q = (t * 0.55 + c.ph + i * 0.5) % 1; m.position.set(0, 2.3 + q * 1.5, (i ? -0.45 : 0.45) + Math.sin(q * 6) * 0.2); m.scale.setScalar(0.34 * Math.sin(q * Math.PI)); });
       b.scale.set(1 + w * 0.04 + (full ? 0.2 : 0), 1 - w * 0.05, 1 + w * 0.04 + (full ? 0.2 : 0)); b.position.y = chase ? Math.abs(w) * 0.14 : 0;
       siren.material.color.set(chase && Math.sin(t * 18) > 0 ? '#2f7dff' : '#ff2b4a'); stop.visible = chase; mouth.scale.y = chase ? 0.24 : full ? 0.03 : 0.08;
       b.children.forEach((m) => { if (m.userData.arm) m.position.y = chase ? 1.5 + Math.sin(t * 14 + m.userData.arm) * 0.25 : 0.75; });

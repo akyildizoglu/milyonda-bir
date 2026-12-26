@@ -6,6 +6,8 @@
 
   // Parkur üretimi değişince artar: eski kodlar başka bir parkura düşmesin diye reddedilir
   const PARKUR = (SP.PARKUR = 1);
+  // Kodun içindeki harita numarası. Yeri değişmez: yeni harita sona yazılır, kaldırılan (uyku) burada kalır
+  const HARITA_NO = ['sakin', 'kebap', 'nezle', 'uyku', 'kahve', 'ask'];
 
   // ───────── Günün yarışı: aynı gün herkese aynı parkur ─────────
   const ILK_GUN = Date.UTC(2026, 11, 25);
@@ -53,7 +55,7 @@
 
   SP.kodYaz = function ({ harita, diff, kural = '', seed, sure, yer, ad, color, acc, iz }) {
     const ACC = Object.keys(SP.ACCS), t = Math.round(clamp(sure, 0, 655) * 100), isim = Array.from(new TextEncoder().encode(temizAd(ad))).slice(0, 40);
-    const b = [PARKUR, (SP.MAP_IDS.indexOf(harita) << 4) | DIFF.indexOf(diff), seed >>> 24, (seed >>> 16) & 255, (seed >>> 8) & 255, seed & 255, t >> 8, t & 255, (clamp(yer, 1, 8) << 4) | (Math.max(0, SP.COLORS.indexOf(color)) & 15), Math.max(0, ACC.indexOf(acc)) | ((Object.keys(SP.KURALLAR).indexOf(kural) + 1) << 5), isim.length, ...isim]; // aksesuar 5, kural 3 bit
+    const b = [PARKUR, (HARITA_NO.indexOf(harita) << 4) | DIFF.indexOf(diff), seed >>> 24, (seed >>> 16) & 255, (seed >>> 8) & 255, seed & 255, t >> 8, t & 255, (clamp(yer, 1, 8) << 4) | (Math.max(0, SP.COLORS.indexOf(color)) & 15), Math.max(0, ACC.indexOf(acc)) | ((Object.keys(SP.KURALLAR).indexOf(kural) + 1) << 5), isim.length, ...isim]; // aksesuar 5, kural 3 bit
     const n = Math.min(200, iz.length / 2), y8 = (y) => clamp(Math.round(y / 4) + 128, 0, 255); let x = -2 * clamp(Math.round(-iz[0] / 2), 0, 255);
     b.push(n, -x / 2, y8(iz[1]));
     for (let i = 1; i < n; i++) { const d = clamp(Math.round((iz[i * 2] - x) / 3), 0, 255); x += d * 3; b.push(d, y8(iz[i * 2 + 1])); } // yuvarlama hatası bir sonrakine aktarılır
@@ -62,7 +64,8 @@
   function coz(s) {
     const b = baytlara(s), n = b.length - 2; if (n < 16) return null; const o = ozet(b, n); if (o[0] !== b[n] || o[1] !== b[n + 1]) return null;
     if (b[0] !== PARKUR) return { eski: true };
-    const harita = SP.MAP_IDS[b[1] >> 4], diff = DIFF[b[1] & 15], L = b[10], k = 11 + L, m = b[k]; if (!harita || !diff || !(m > 1) || k + 1 + m * 2 !== n) return null;
+    const harita = HARITA_NO[b[1] >> 4], diff = DIFF[b[1] & 15], L = b[10], k = 11 + L, m = b[k]; if (!harita || !diff || !(m > 1) || k + 1 + m * 2 !== n) return null;
+    if (!SP.MAPS[harita]) return { eski: true };
     const ad = temizAd(new TextDecoder().decode(new Uint8Array(b.slice(11, k)))), iz = [-2 * b[k + 1], (b[k + 2] - 128) * 4];
     for (let i = 1; i < m; i++) iz.push(iz[i * 2 - 2] + b[k + 1 + i * 2] * 3, (b[k + 2 + i * 2] - 128) * 4);
     return { harita, diff, seed: ((b[2] << 24) | (b[3] << 16) | (b[4] << 8) | b[5]) >>> 0, sure: ((b[6] << 8) | b[7]) / 100, yer: clamp(b[8] >> 4, 1, 8), color: SP.COLORS[b[8] & 15] || SP.COLORS[0], acc: Object.keys(SP.ACCS)[b[9] & 31] || 'yok', kural: Object.keys(SP.KURALLAR)[(b[9] >> 5) - 1] || '', ad, iz };
@@ -139,7 +142,8 @@
     { id: 'kupa', ad: 'Kupa beyi', ne: 'Kupayı kazan', odul: ['color', '#f2c230'], olur: (o) => o.kupa === 1 },
     // Zamana yayılanlar
     { id: 'seri', biriken: 1, ad: 'Durdurulamaz', ne: 'Üst üste üç yarış kazan', odul: ['iz', 'alev'], olur: (o) => o.galip >= 3, say: (o) => [o.galip, 3] },
-    { id: 'sessiz', ad: 'Parmak ucunda', ne: 'Derin Uyku’da kimseyi uyandırmadan ilk üçe gir', odul: ['acc', 'takke'], olur: (o) => ILK3(o) && o.race.harita === 'uyku' && o.s.uyandi === 0 },
+    { id: 'sessiz', ad: 'Parmak ucunda', ne: 'Turboya en çok üç saniye basıp ilk üçe gir', odul: ['acc', 'takke'], olur: (o) => ILK3(o) && o.s.boost <= 3 },
+    { id: 'bekar', ad: 'Müzmin bekâr', ne: 'Sevgililer Günü’nde kimse sana sarılmadan kazan', odul: ['acc', 'gul'], olur: (o) => o.yer === 1 && o.race.harita === 'ask' && o.s.sarildi === 0 },
     { id: 'koklu', biriken: 1, ad: 'Köklü aile', ne: 'Soyunu beş kuşak sürdür', odul: ['acc', 'kovboy'], olur: (o) => o.kusak >= 5, say: (o) => [o.kusak, 5] },
     { id: 'nufus', biriken: 1, ad: 'Nüfus memuru', ne: 'Hayatlar albümünde 60 ayrı hayat topla', odul: ['acc', 'huni'], olur: (o) => o.album >= 60, say: (o) => [o.album, 60] },
     { id: 'dalgaci', biriken: 1, ad: 'Dalgacı', ne: 'Toplam 20 dalgada sörf yap', odul: ['iz', 'simsek'], olur: (o) => o.toplam.surf >= 20, say: (o) => [o.toplam.surf, 20] },

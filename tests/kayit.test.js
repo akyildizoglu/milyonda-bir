@@ -37,15 +37,16 @@ test('meydan okuma kodu bozulmadan döner, hayalet yolda kalır', () => {
 
 test('günün kuralı uygulanır, yarış yine biter', () => {
   for (const kural of Object.keys(SP.KURALLAR)) {
-    const { race } = kos({ seed: 21, harita: 'uyku', kural }), sade = kos({ seed: 21, harita: 'uyku' }).race; assert.ok(race.over && race.t > 30 && race.t < 75, `${kural}: ${race.t}`);
+    const { race } = kos({ seed: 21, harita: 'ask', kural }), sade = kos({ seed: 21, harita: 'ask' }).race; assert.ok(race.over && race.t > 30 && race.t < 75, `${kural}: ${race.t}`);
     const guc = new Set(race.track.pickups.filter((p) => p.type === 'guc').map((p) => p.kind)); if (kural === 'zar') assert.deepEqual([...guc], ['kalkan']); if (kural === 'enzim') assert.deepEqual([...guc], ['enzim']);
-    if (kural === 'akinti') assert.ok(race.t < sade.t); if (kural === 'ofke') assert.ok(race.track.cells.every((c) => !c.uyku));
+    if (kural === 'akinti') assert.ok(race.t < sade.t); if (kural === 'ofke') assert.ok(race.track.cells.length && race.track.cells.every((c) => c.hiz > 1.6));
   }
 });
 
 test('bozuk, eksik ve eski kodlar oyunu bozmaz', () => {
   const { race, iz } = kos({ seed: 5 }), kod = SP.kodYaz({ harita: 'sakin', diff: 'zor', seed: 1, sure: 50, yer: 1, ad: 'A', color: SP.COLORS[0], acc: 'yok', iz });
   assert.ok(race.over && SP.kodOku(kod));
+  assert.deepEqual(SP.kodOku(SP.kodYaz({ harita: 'uyku', diff: 'zor', seed: 1, sure: 50, yer: 1, ad: 'A', color: SP.COLORS[0], acc: 'yok', iz })), { eski: true }); // kaldırılan harita
   for (const s of ['', null, 'merhaba', 'a'.repeat(300), kod.slice(0, -5), kod.slice(3), kod.replace(/.(?=.{40}$)/, (c) => (c === 'A' ? 'B' : 'A')), kod.slice(0, 60) + ' ' + kod.slice(60)]) assert.equal(SP.kodOku(s), null, String(s).slice(0, 20));
   const p = SP.PARKUR; assert.equal(p, 1);
 });
@@ -55,7 +56,7 @@ test('parkur sürümü: aynı tohum yıllar sonra da aynı parkuru verir', () =>
   const ozet = SP.MAP_IDS.map((h) => { const T = SP.makeTrack(SP.rng(12345), 'normal', h); return Math.round([...T.gates, ...T.cells, ...T.bubbles, ...T.sutunlar, ...T.pickups, ...T.suru].reduce((a, o) => a + o.x * 3 + (o.y ?? o.y0 ?? 0), T.lay.eggX)); });
   assert.deepEqual({ surum: SP.PARKUR, ozet }, { surum: 1, ozet: OZET });
 });
-const OZET = [13325505, 13276092, 11558385, 12356423, 16341901];
+const OZET = [13325505, 13276092, 11558385, 13800719, 16341901];
 
 test('kupa: puanlar toplanır, sıra puana göre, hayatlar kupa sırasından yazılır', () => {
   const K = SP.kupaKur('normal', 77); assert.deepEqual(K.haritalar.slice().sort(), SP.MAP_IDS.slice().sort()); let race;

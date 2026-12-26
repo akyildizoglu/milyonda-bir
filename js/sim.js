@@ -21,7 +21,7 @@
       boosting: false,
       hit: 0, slow: 0, inv: 0, shield: 0, turbo: 0, antib: 0, antibT: 0, goo: 0, sik: 0, draft: 0, isi: 0, soluk: 0, seri: 0, seriT: 0, sut: null,
       drill: null, progress: 0, place: 0, time: 0, rank: i + 1, heldBy: null,
-      stats: { bumps: 0, boost: 0, hits: 0, powers: 0, atp: 0, near: 0, rams: 0, hurt: 0, acid: 0, grabbed: 0, goo: 0, sikis: 0, girdap: 0, supur: 0, suru: 0, antib: 0, lead: 0, last: 0, surf: 0, yuvar: 0, uyandi: 0, draft: 0, wall: 0, air: 0, passes: 0, wrongTube: 0, top: 0, worst: 1, seri: 0 },
+      stats: { bumps: 0, boost: 0, hits: 0, powers: 0, atp: 0, near: 0, rams: 0, hurt: 0, acid: 0, grabbed: 0, goo: 0, sikis: 0, girdap: 0, supur: 0, suru: 0, antib: 0, lead: 0, last: 0, surf: 0, yuvar: 0, sarildi: 0, draft: 0, wall: 0, air: 0, passes: 0, wrongTube: 0, top: 0, worst: 1, seri: 0 },
       bumpCd: 0, supur: 0, supurT: 0, serit: null, gate: null, ramp: null, gap: null, airB: false,
     };
   }
@@ -45,7 +45,7 @@
   function kuralKoy({ kural, track: T, racers }) {
     if (kural === 'enzim' || kural === 'zar') for (const p of T.pickups) if (p.type === 'guc') p.kind = kural === 'zar' ? 'kalkan' : 'enzim';
     if (kural === 'akinti') for (const r of racers) r.k.speed *= 1.1;
-    if (kural === 'ofke') for (const c of T.cells) { c.hiz *= 1.7; c.uyku = false; }
+    if (kural === 'ofke') for (const c of T.cells) c.hiz *= 1.7;
     if (kural === 'kramp') for (const g of T.gates) g.sp *= 1.4;
   }
 
@@ -450,16 +450,14 @@
         if (b.t > 3.6) { b.state = 'devriye'; b.t = 0; }
         continue;
       }
-      if (b.uyku) { const kim = L.find((r) => !r.place && (r.boosting || r.turbo > 0) && Math.hypot(r.x - b.x, r.y - b.y) < 250); if (kim) { b.uyku = false; b.t = 0; kim.stats.uyandi++; emit(race, 'uyandi', { r: kim, x: b.x, y: b.y }); } }
-      let prey = null, dist = b.uyku ? 0 : 460;
+      let prey = null, dist = b.gor || 460; // âşık olan daha uzağı görür
       for (const r of L) {
         if (r.place || r.h > 60) continue;
         if (r.inv > 0 || r.shield > 0) { it(T, b, r); continue; }
         const d = Math.hypot(r.x - b.x, r.y - b.y);
         if (d < b.r + R - 6) {
-          b.uyku = false;
           const s = Math.sign(b.y - r.y) || 1; b.state = 'hazim'; b.t = 0; b.vy = s * 900; prey = null;
-          r.hit = 0.6; r.slow = Math.max(r.slow, 0.9); r.speed *= 0.72; r.ky = -s * 150; r.inv = 2.4; r.stats.grabbed++; r.stats.hurt++;
+          r.hit = 0.6; r.slow = Math.max(r.slow, 0.9); r.speed *= 0.72; r.ky = -s * 150; r.inv = 2.4; r.stats.grabbed++; r.stats.hurt++; if (b.asik) r.stats.sarildi++;
           emit(race, 'yakala', { r }); break;
         }
         // Yanından geçip gideni kovalamaz
@@ -468,7 +466,6 @@
       if (b.state === 'hazim') continue;
       if (prey && !b.prey) emit(race, 'dur', { x: b.x, y: b.y, r: prey });
       b.prey = prey;
-      if (b.uyku) continue; // yerinde horlar
       const tx = prey ? Math.max(b.hx - 120, prey.x + 120) : b.hx + Math.cos(b.ph + b.t * 0.5) * 60, ty = prey ? prey.y : b.hy + Math.sin(b.ph + b.t * 0.7) * 110;
       const d = Math.hypot(tx - b.x, ty - b.y) || 1, sp = (prey ? 170 : 60) * b.hiz;
       b.vx += ((tx - b.x) / d * sp - b.vx) * 3 * dt; b.vy += ((ty - b.y) / d * sp - b.vy) * 3 * dt;

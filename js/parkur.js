@@ -170,7 +170,7 @@
     };
     const dizi = (k) => (x) => SEKIL[rnd.pick(['serpme', 'cit', 'slalom', 'koridor', 'ok'])](KOY[k], x);
 
-    const nabiz = map.nabiz === 'kalp' ? 1.35 : map.nabiz === 'nefes' ? 0.8 : 1;
+    const nabiz = map.nabiz || 1, huy = map.polis || {};
     let last = 0; // bir önceki boşluk: sıradaki ondan uzağa düşsün
     const gate = (kind, x) => {
       const w = half(x), pay = kind === 'kapak' ? 70 : 84; let g = kind === 'kapak' ? rnd.range(-70, 70) : rnd.range(-w + pay, w - pay); if (Math.abs(g - last) < 60) g = clamp(g > 0 ? g - 110 : g + 110, -w + pay, w - pay);
@@ -178,7 +178,7 @@
       if (kind === 'kapak') T.gates.push({ kind, x, gap: g, gh: 66 - 6 * hz, open: 54, it: 0, tut: 0, pay: 30, kal: 30, amp: rnd.range(0, 50), sp: rnd.range(1.2, 1.7) * nabiz, ph: rnd.range(0, 6.28), holes: [], seed: T.gates.length });
       else T.gates.push({ kind, x, gap: g, gh: 104 - 20 * hz, it: 0, pay: 8, kal: 9, amp: rnd.chance(0.45) ? rnd.range(16, 40) : 0, sp: rnd.range(0.7, 1.2), ph: rnd.range(0, 6.28), holes: [], seed: rnd.int(0, 999) });
     };
-    const cell = (x, y, r = rnd.range(38, 50)) => x < sinir && T.cells.push({ x, y, hx: x, hy: y, vx: 0, vy: 0, r, state: 'devriye', t: rnd.range(0, 5), ph: rnd.range(0, 6.28), uyku: !!(map.polis && map.polis.uyur), hiz: (map.polis && map.polis.hiz) || 1 });
+    const cell = (x, y, r = rnd.range(38, 50)) => x < sinir && T.cells.push({ x, y, hx: x, hy: y, vx: 0, vy: 0, r, state: 'devriye', t: rnd.range(0, 5), ph: rnd.range(0, 6.28), asik: !!huy.asik, gor: huy.gor || 460, hiz: huy.hiz || 1 });
     const kapilar = (kind) => (x, son) => { const n = rnd.int(1, 3); let q = x + 60 + half(x) * 1.06; for (let i = 0; i < n && q < son - 60; i++) { gate(kind, q); q += rnd.range(600, 740); } return Math.max(260, q - x - 480); };
 
     const DUZEN = {
@@ -227,7 +227,7 @@
       for (const [p0, p1] of parts) for (let x = p0; x < p1 - 420;) {
         sinir = p1; const KAS = (q) => q === 'kapak' || q === 'makas', yer = p1 - x > 640, i = !yer ? sirada.findIndex((q) => !KAS(q)) : b - x < 1200 + 1900 * sirada.filter(KAS).length ? Math.max(0, sirada.findIndex(KAS)) : 0; // kaslar geniş yer ister, sona kalmasınlar
         const k = sirada[i] ?? cek(map.duzen[z], tur.filter((q) => (q !== son || tur.length < 2) && (yer || !KAS(q))).concat(yer ? [] : 'balon')), n = DUZEN[k](x, p1); if (sirada[i]) sirada.splice(i, 1);
-        if (!T.zones[z].tip) T.zones[z].tip = k === 'top' ? map.top.uyari : k === 'polis' && map.polis && map.polis.uyur ? 'Turbo akyuvarları uyandırır' : SP.TIP[k];
+        if (!T.zones[z].tip) T.zones[z].tip = k === 'top' ? map.top.uyari : k === 'polis' && huy.asik ? 'Âşık akyuvarlar uzaktan görüp koşar' : SP.TIP[k];
         son = k; x += n + rnd.range(190, 310);
       }
     }

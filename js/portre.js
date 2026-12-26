@@ -93,7 +93,7 @@
     const mouth = s.kotu ? `<path d="M105 147c7-10 23-10 30 0" fill="none" ${S}/><path d="M149 121c5 7 7 11 3 15-3 3-8 2-9-2-1-4 3-8 6-13z" fill="#8fdcff" ${S}/>` : `<path d="M104 138c8 10 24 10 32 0z" fill="#fff" ${S}/>`;
     const neck = s.acc === 'papyon' ? `<path d="M120 184l-22-12v24zM120 184l22-12v24z" fill="${s.color}" ${S}/><circle cx="120" cy="184" r="5" fill="#fff" ${S}/>`
       : s.acc === 'bandana' ? `<path d="M94 172c16 12 36 12 52 0l-26 32z" fill="${s.color}" ${S}/>` : '';
-    const own = { tac: `<path d="M88 66l-8-34 22 16 18-24 18 24 22-16-8 34z" fill="#ffc93c" ${S}/>`, kulaklik: HATS.kulaklik(), kep: HATS.kep(), asci: HATS.asci(), fanus: HATS.astronot(), viking: HATS.viking(), pervane: HATS.pervane(), hale: HATS.hale(), huni: HATS.huni(), kovboy: HATS.kovboy(), takke: HATS.uyku() }[s.acc] || '';
+    const own = { tac: `<path d="M88 66l-8-34 22 16 18-24 18 24 22-16-8 34z" fill="#ffc93c" ${S}/>`, kulaklik: HATS.kulaklik(), kep: HATS.kep(), asci: HATS.asci(), fanus: HATS.astronot(), viking: HATS.viking(), pervane: HATS.pervane(), hale: HATS.hale(), huni: HATS.huni(), kovboy: HATS.kovboy(), takke: HATS.uyku(), gul: `<path d="M150 84c-16 2-24-6-26-14 12-4 24 2 26 14zM182 86c14 6 16 16 14 24-12-2-18-12-14-24z" fill="#4fae5c" ${S}/><circle cx="166" cy="74" r="21" fill="#e01648" ${S}/><path d="M166 74c4-4 9 1 5 6-6 6-16 0-14-9 3-11 19-11 23 0 3 12-6 20-15 19" fill="none" stroke="#8f0828" stroke-width="4" stroke-linecap="round"/>` }[s.acc] || '';
     const hat = s.hat !== 'yok' ? HATS[s.hat]() : own;
     return `<svg viewBox="0 0 240 240" role="img" aria-label="${SP.esc(s.name)}, ${SP.esc(s.title)}">
       <rect width="240" height="240" fill="${field}"/><circle cx="120" cy="118" r="98" fill="#fff" fill-opacity=".14"/>

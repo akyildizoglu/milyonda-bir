@@ -22,7 +22,7 @@
       document.querySelector('.siniflar').innerHTML = Object.entries(SP.CLASSES).map(([k, v]) => radio('cls', k, `<span>${v.name}${v.stat.map((s, i) => `<i style="--v:${s * 20}%"><em title="${names[i]}">${names[i][0]}</em></i>`).join('')}</span>`)).join('');
       $('siniflar').insertAdjacentHTML('beforeend', '<p id="sinif-aciklama"></p>');
       $('zorluklar').innerHTML = Object.entries(SP.DIFFS).map(([k, v]) => radio('diff', k, `<span>${v.name}</span>`)).join('');
-      $('haritalar').innerHTML = [...SP.MAP_IDS.map((k) => [k, SP.MAPS[k]]), ['surpriz', { name: 'Sürpriz', icon: 'zar' }]].map(([k, v]) => radio('harita', k, `<span${v.bolge ? ` style="--a:${v.bolge[0][1].floor}"` : ''}>${SP.svg(v.icon, 24)}<b>${v.name}</b></span>`)).join('');
+      $('haritalar').innerHTML = [...SP.MAP_IDS.map((k) => [k, SP.MAPS[k]]), ['surpriz', { name: 'Sürpriz', icon: 'zar' }]].map(([k, v]) => radio('harita', k, `<span${v.name.split(' ').some((s) => s.length > 8) ? ' class="uzun"' : ''}${v.bolge ? ` style="--a:${v.bolge[0][1].floor}"` : ''}>${SP.svg(v.icon, 24)}<b>${v.name}</b></span>`)).join('');
       for (const [id, ic] of [['btn-gun', 'takvim'], ['btn-kupa', 'kupa'], ['btn-meydan', 'kalkan'], ['btn-sperm', 'sperm'], ['btn-gorev', 'rozet'], ['btn-album', 'kitap'], ['btn-ayar', 'ayar']]) $(id).querySelector('i').innerHTML = SP.svg(ic, 25);
       $('ad').value = look.name; $('chrom-' + look.chrom.toLowerCase()).checked = true;
       susler(); form.addEventListener('input', oku); oku();

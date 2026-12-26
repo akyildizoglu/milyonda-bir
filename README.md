@@ -35,7 +35,7 @@ Ayarlardan direksiyonu ok düğmelerine ya da telefonu eğmeye çevirebilir, has
 - **Meydan oku:** Koşunu bağlantıya ya da koda çevirir. Arkadaşın aynı parkurda senin hayaletine karşı yarışır. Sunucu yoktur, hayaletin izi kodun içindedir.
 - **İki kişi, tek ekran:** Bilgisayarda A D S Boşluk ve ← → ↓ Enter; telefonda ve tablette ekranın iki yarısı.
 
-Yarışlar birbirine bağlanır: 20 görev yeni şapka, renk ve kuyruk izi açar; ilk üçe girdikçe soyun kuşak kuşak sürer ve yeni sperm bir önceki kuşaktan çocukluk anısı taşır; en çok çekiştiğin rakip ezeli rakibin olur. Hayat kartın ve soyunun afişi görsel olarak paylaşılır. Hepsi tarayıcının kendi deposunda durur, dışarıya bir şey gitmez.
+Yarışlar birbirine bağlanır: 21 görev yeni şapka, renk ve kuyruk izi açar; ilk üçe girdikçe soyun kuşak kuşak sürer ve yeni sperm bir önceki kuşaktan çocukluk anısı taşır; en çok çekiştiğin rakip ezeli rakibin olur. Hayat kartın ve soyunun afişi görsel olarak paylaşılır. Hepsi tarayıcının kendi deposunda durur, dışarıya bir şey gitmez.
 
 ## Haritalar
 
@@ -46,10 +46,10 @@ Yol hep aynı yolculuk, değişen vücudun günü. Her haritanın kendi kanalı,
 | Sıradan Salı | Yuvarlanan alyuvarlar |
 | Kebap Gecesi | Zıplayan biberler, fışkıran delikler, uzun acı vadisi, üç atlama |
 | Nezle | Virüsler, uzun ve tıkalı serviks, yol boyunca hapşırık dalgası |
-| Derin Uyku | Zıplayan koyunlar, uyuyan akyuvarlar (yanlarında turboya basarsan uyanırlar), en uzun atlama |
+| Sevgililer Günü | Zıplayan kırık kalpler, seni uzaktan görüp sarılmaya koşan âşık akyuvarlar, erimiş çikolata çukurları, dört atlama, vals |
 | Kahve Krizi | Üstüne gelen kahve çekirdekleri, sık virajlar, yüzde 12 daha hızlı yarış |
 
-Engelleri `js/parkur.js` yarışın tohumundan üretir: her bölge için tür çekilir, sonra serpme, sıra, slalom, koridor ve ok dizilişleri rastgele sıralanır. Aralarından geçen bir yol her zaman kalır (testi var). Yeni harita eklemek için `js/haritalar.js` dosyasına bir tarif, `js/olaylar.js` içindeki `HARITA` listesine de o haritadan kalan birkaç çocukluk olayı eklenir.
+Engelleri `js/parkur.js` yarışın tohumundan üretir: her bölge için tür çekilir, sonra serpme, sıra, slalom, koridor ve ok dizilişleri rastgele sıralanır. Aralarından geçen bir yol her zaman kalır (testi var). Yeni harita eklemek için `js/haritalar.js` dosyasına bir tarif, `js/olaylar.js` içindeki `HARITA` listesine de o haritadan kalan birkaç çocukluk olayı eklenir. `js/kayit.js` içindeki `HARITA_NO` listesinin sonuna da adı yazılır, meydan okuma kodları haritayı oradaki sırasıyla tanır.
 
 ## Dosyalar
 

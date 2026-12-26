@@ -101,7 +101,7 @@
         parts.push({ p: [k(0), k(1), k(2)], v: [0, 1, 2].map((j) => fr.f[j] * (fwd + (o.carry || 0)) + fr.s[j] * side + fr.n[j] * lift), g: [0, 1, 2].map((j) => -fr.n[j] * (o.g ?? 420)), life: (o.life || 0.6) * (0.6 + Math.random() * 0.7), age: 0, r: (o.r || 5) * (0.5 + Math.random() * 0.8), color });
       }
     }
-    const TOZ = { alyuvar: '#ff6a78', biber: '#ff5a1a', virus: '#a8f05a', koyun: '#ffffff', cekirdek: '#8a4f28' };
+    const TOZ = { alyuvar: '#ff6a78', biber: '#ff5a1a', virus: '#a8f05a', kalp: '#ff2e63', cekirdek: '#8a4f28' };
     function fx(e, rc) {
       const r = e.r, me = r && r.oyuncu ? kameralar[r.oyuncu - 1] : null, benden = e.by && e.by.oyuncu ? kameralar[e.by.oyuncu - 1] : null, seen = (x) => Math.abs(x - rc.player.x) < 2600 || (rc.player2 && Math.abs(x - rc.player2.x) < 2600), carry = r ? r.speed * 0.8 : 0;
       if (e.type === 'dolle') { for (const col of [r.color, '#ffd23f', '#ffffff', '#ff5fb4']) puff(r.x - 20, r.y, 60, 40, col, { v: 460, life: 1.8, r: 8, g: 60, back: true }); kameralar[0].shake = me ? 1 : 0.3; return; }
@@ -115,10 +115,9 @@
       else if (e.type === 'girdap') { puff(r.x, r.y, 12, 18, rc.track.map.renk.dalga, { v: 240, r: 5, carry }); if (me) me.shake = 0.8; }
       else if (e.type === 'supur') { puff(e.x, e.y, 20, 5, '#fff0d8', { v: 260, r: 4.5, carry }); if (me) { me.shake = Math.max(me.shake, 0.22); me.kick = Math.max(me.kick, 0.35); } }
       else if (e.type === 'tosla') { puff(e.x, e.y, 18, 4, '#fff0d8', { v: 150, r: 4, carry: carry * 0.6 }); if (me) me.shake = Math.max(me.shake, 0.2); }
-      else if (e.type === 'uyandi') puff(e.x, e.y, 60, 10, '#ffffff', { v: 180, r: 5 });
       else if (e.type === 'carpma') { puff(r.x, r.y, 20, 9, '#ffe08a', { v: 200, r: 3.5, carry }); if (me) me.shake = 0.5; }
       else if (e.type === 'vurus') { puff(r.x, r.y, 24, 22, '#b8f04a', { v: 260, carry }); if (me) me.shake = 1; }
-      else if (e.type === 'yakala') { puff(r.x, r.y, 24, 14, '#e9dcff', { v: 190 }); if (me) me.shake = 0.9; }
+      else if (e.type === 'yakala') { puff(r.x, r.y, 24, 14, rc.track.map.gul ? '#ff5f96' : '#e9dcff', { v: 190 }); if (me) me.shake = 0.9; }
       else if (e.type === 'omuz') { puff(r.x, r.y, 22, 12, '#ffffff', { v: 240, r: 4, carry }); for (const g of [me, benden]) if (g) g.shake = 0.45; }
       else if (e.type === 'kilpayi') { if (me) { puff(r.x, r.y, 22, 8, '#aef6ff', { v: 200, r: 3, carry, back: true }); me.kick = 1; } }
       else if (e.type === 'dalga') { puff(r.x - 20, r.y, 22, 10, rc.track.map.renk.dalga, { v: 240, r: 5, carry, back: true }); if (me) { me.shake = 0.7; me.kick = 1; } }

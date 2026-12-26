@@ -2,7 +2,7 @@
 // Müzik 9/8'lik aksak ritimde hicaz bir döngü; darbukanın "düm"ü kalp atışıdır.
 (function (root) {
   const SP = (root.SP = root.SP || {});
-  let ctx = null, master, music, noise, on = true, calsin = true, timer = null, next = 0, step = 0, level = 0, tempo = 1, ton = 1; // tempo ve ton haritaya göre değişir
+  let ctx = null, master, music, noise, on = true, calsin = true, timer = null, next = 0, step = 0, level = 0, tempo = 1, ton = 1, tarz = ''; // haritaya göre değişir
 
   const HICAZ = [293.66, 311.13, 369.99, 392, 440, 466.16, 523.25, 587.33];
   const MELODY = [
@@ -11,6 +11,12 @@
   ];
   const DRUM = 'D.T.D.TtT'; // düm tek düm tek-e-tek (2+2+2+3)
   const BASS = [146.83, null, null, null, 146.83, null, 220, null, null];
+  // Sevgililer Günü'nün valsi: aynı dokuz vuruş üç üçlüye bölünür, majör dizi, her ölçüde bir bas iki akor sesi
+  const _ = null, VALS = {
+    dizi: [293.66, 329.63, 369.99, 392, 440, 493.88, 554.37, 587.33, 659.26], davul: 'D..T..T.t',
+    ezgi: [[4, _, _, 2, _, _, 4, _, 7], [5, _, _, _, _, 5, 4, _, 2], [3, _, _, 5, _, _, 7, _, 5], [4, _, _, _, _, 4, 6, _, 8], [7, _, _, 4, _, _, 2, _, 4], [5, _, _, 7, _, _, 5, _, 4], [3, _, 4, 5, _, 4, 3, _, 1], [1, _, 2, 1, _, _, 0, _, _]],
+    bas: [[146.83, 370, 440], [123.47, 293.66, 370], [196, 293.66, 392], [220, 329.63, 440], [146.83, 370, 440], [123.47, 293.66, 370], [196, 293.66, 392], [220, 329.63, 392]],
+  };
 
   function init() {
     if (ctx) { if (ctx.state !== 'running') ctx.resume().catch(() => {}); return; }
@@ -75,10 +81,11 @@
     alyuvar: () => { tone(260, 90, 0.2, 'sine', 0.5); hiss(500, 0.12, 0.3); },
     biber: () => { tone(420, 1300, 0.22, 'sawtooth', 0.12); hiss(3200, 0.4, 0.35); },
     virus: () => { tone(200, 620, 0.12, 'square', 0.12); tone(620, 180, 0.2, 'triangle', 0.3, ctx.currentTime + 0.1); },
-    koyun: () => { const t = ctx.currentTime; for (let i = 0; i < 6; i++) tone(i % 2 ? 330 : 390, i % 2 ? 390 : 330, 0.085, 'sawtooth', 0.13, t + i * 0.08); },
+    kalp: () => { const t = ctx.currentTime; tone(560, 150, 0.32, 'triangle', 0.32); [0, 0.04, 0.09].forEach((d) => hiss(3400 - d * 9000, 0.05, 0.4, t + d, master, 3)); }, // çat
+    opucuk: () => { const t = ctx.currentTime; [0, 0.17, 0.32].forEach((d, i) => { tone(420 + i * 60, 1500 + i * 180, 0.09, 'sine', 0.3, t + d); hiss(3600, 0.04, 0.35, t + d + 0.08, master, 5); }); },
+    gumgum: () => { const t = ctx.currentTime; [0, 0.17, 0.5, 0.67].forEach((d, i) => tone(i % 2 ? 130 : 160, 46, 0.18, 'sine', i % 2 ? 0.45 : 0.6, t + d)); hiss(420, 0.5, 0.4, 0, master, 0.6); },
     cekirdek: () => { const t = ctx.currentTime; [0, 0.05, 0.1].forEach((d) => { hiss(1700, 0.05, 0.5, t + d, master, 3); tone(240, 150, 0.06, 'square', 0.12, t + d); }); },
     gayzer: () => { hiss(900, 0.55, 0.6, 0, master, 0.7); tone(160, 640, 0.4, 'sine', 0.3); },
-    uyandi: () => { const t = ctx.currentTime; tone(180, 420, 0.3, 'sawtooth', 0.16); [0.3, 0.45].forEach((d) => tone(1900, 1750, 0.1, 'square', 0.09, t + d)); },
     hapsu: () => { const t = ctx.currentTime; tone(420, 760, 0.3, 'sine', 0.14); hiss(1500, 0.6, 0.8, t + 0.28, master, 0.6); tone(700, 160, 0.3, 'sawtooth', 0.14, t + 0.28); },
     tik: () => tone(620, 700, 0.05, 'triangle', 0.18),
   };
@@ -100,13 +107,13 @@
     if (!ctx || ctx.state !== 'running') return;
     if (next < ctx.currentTime - 0.3) next = ctx.currentTime + 0.06;
     while (next < ctx.currentTime + 0.22) {
-      const beat = (0.168 - level * 0.0085) * tempo, k = step % 9, bar = Math.floor(step / 9) % 8, d = DRUM[k];
+      const beat = (0.168 - level * 0.0085) * tempo, k = step % 9, bar = Math.floor(step / 9) % 8, V = tarz === 'vals' ? VALS : null, d = (V ? V.davul : DRUM)[k], bas = V ? (k % 3 ? null : V.bas[bar][k / 3]) : BASS[k];
       if (d === 'D') tone(330, 130, 0.06, 'triangle', 0.32, next, music); // tokmak: telefon hoparlörü kalını duyurmaz
       if (d === 'D') { tone(120, 48, 0.2, 'sine', 0.95, next, music); if (k === 0) tone(92, 42, 0.16, 'sine', 0.55, next + beat * 0.55, music); }
       if (d === 'T' || (d === 't' && level > 0)) hiss(2300, 0.06, d === 'T' ? 0.5 : 0.25, next, music, 2);
-      if (level > 2 && k % 2) hiss(6500, 0.03, 0.14, next, music, 2);
-      if (BASS[k]) tone((BASS[k] * ton) / 2, (BASS[k] * ton) / 2, beat * 1.7, 'triangle', 0.5, next, music);
-      const n = MELODY[bar][k], f = HICAZ[n] * ton;
+      if (level > 2 && (V ? k % 3 === 2 : k % 2)) hiss(6500, 0.03, 0.14, next, music, 2);
+      if (bas) tone((bas * ton) / 2, (bas * ton) / 2, beat * 1.7, 'triangle', V && k ? 0.26 : 0.5, next, music);
+      const n = (V ? V.ezgi : MELODY)[bar][k], f = (V ? V.dizi : HICAZ)[n] * ton;
       if (n !== null && level > 0) { tone(f, f, beat * 1.5, 'square', 0.085, next, music); tone(f * 2, f * 2, beat, 'triangle', 0.13, next, music); }
       else if (n !== null && k % 3 === 0) tone(f, f, beat * 2.5, 'triangle', 0.16, next, music);
       next += beat; step++;
@@ -118,7 +125,7 @@
     fx(name, n) { if (ctx && on && FX[name]) try { FX[name](n); } catch (e) { /* ses çalınamadıysa oyun sürsün */ } },
     // 0: menü, 1-5: yarış bölgeleri (hızlanır)
     music(l) { level = l; if (l === null) { clearInterval(timer); timer = null; } else if (!timer) { next = 0; step = 0; timer = setInterval(schedule, 60); } },
-    harita(m) { [tempo, ton] = m ? m.muzik : [1, 1]; },
+    harita(m) { [tempo, ton, tarz = ''] = m ? m.muzik : [1, 1]; },
     motor: engine,
     pause(p) { if (ctx) (p ? ctx.suspend() : ctx.resume()).catch(() => {}); },
     set muzik(v) { calsin = v; if (music) music.gain.setTargetAtTime(v ? 0.34 : 0, ctx.currentTime, 0.03); },

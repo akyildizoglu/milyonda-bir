@@ -89,7 +89,7 @@
     const anti = pool(M3.antibodyGeo, M3.antibodyMat, T.antibodies.length + 2), bolt = pool(S.boltGeo, own(plastic('#ffd21f', { emissive: '#c77800', emissiveIntensity: 0.7 })), 90);
     const shot = pool(geo.ball, own(glow('#a8ff4a')), 40), film = pool(geo.ball, own(plastic('#ffffff', { transparent: true, opacity: 0.36, shininess: 160, specular: 0xffffff, depthWrite: false })), 40);
     // Haritanın kendi engelleri: yuvarlananlar ve fışkıran delikler
-    const lam = own(new THREE.MeshPhongMaterial({ vertexColors: true, color: '#ffffff', shininess: map.top.id === 'koyun' ? 8 : 90, specular: 0x555555, emissive: '#ffffff', emissiveIntensity: 0.07 }));
+    const lam = own(new THREE.MeshPhongMaterial({ vertexColors: true, color: '#ffffff', shininess: 90, specular: 0x555555, emissive: '#ffffff', emissiveIntensity: 0.07 }));
     const tops = pool(TOPG[map.top.id], lam, T.toplar.length + 1), topInk = pool(TOPG[map.top.id], own(new THREE.MeshBasicMaterial({ color: M3.INK, side: THREE.BackSide })), T.toplar.length + 1), golge = pool(...M3.shadow, T.toplar.length + T.suru.length + 1), suru = pool(...scenery.sperm, T.suru.length + 1);
     const agiz = pool(S.agiz, own(plastic(R.birikinti, { emissive: R.balonDip, emissiveIntensity: 0.35 })), T.gayzer.length + 1), delik = pool(S.puddle, own(glow(R.gayzer || '#ffffff', 0.9)), T.gayzer.length + T.girdaplar.length + 1), sutun = pool(S.sutun, own(glow(R.gayzer || '#ffffff', 0.34)), T.gayzer.length * 2 + 1);
     const burgu = pool(S.puddle, own(new THREE.MeshBasicMaterial({ map: S.burgu, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })), T.girdaplar.length * 2 + 1);
@@ -97,7 +97,7 @@
     group.add(suru, burgu, bez, tops, topInk, golge, agiz, delik, sutun, streak, bubble, core, cloud, fizz, tel, drip, zar, rim, anti, bolt, shot, film);
     const powers = T.pickups.filter((p) => p.type === 'guc').map((p) => { const icon = new THREE.Sprite(S.guc[p.kind].icon), halo = new THREE.Sprite(S.guc[p.kind].halo); icon.visible = halo.visible = false; group.add(halo, icon); return { p, icon, halo }; });
     const atps = T.pickups.filter((p) => p.type === 'atp');
-    const cells = T.cells.map((c) => { const m = M3.cell(); group.add(m.group); return { c, m }; });
+    const cells = T.cells.map((c) => { const m = M3.cell(c.asik); group.add(m.group); return { c, m }; });
     // Kas kapakları: iki yandan kapanan etli kollar
     const valves = T.gates.filter((g) => g.kind !== 'perde').map((g) => ({ g, m: scenery.flap(g) }));
     const columns = T.sutunlar.map((b) => ({ b, m: scenery.column(b) }));
@@ -119,8 +119,7 @@
         const kac = o.cd > 0 ? (4 - o.cd) / 0.9 : 0; if (kac > 1 || !near(o.X) || o.X < camX + 100) continue; // çarpılan havaya fırlar
         const a = race.t * o.sp + o.ph, r = o.r * o.k * grow(o.X) * smooth((o.X - camX - 100) / 90) * (1 - kac * kac) + 0.01, H = o.H + Math.sin(kac * 1.6) * 240, kars = o.yol === 'kars', ez = o.yol === 'sek' ? 1 - 0.28 * smooth(1 - o.H / 22) : 1, w = Math.cos(a);
         let yaw = 0, roll = 0, pitch = 0;
-        if (o.kind === 'koyun') { yaw = kars ? Math.PI : Math.PI - 1.2 * clamp(w * 3, -1, 1); pitch = kac * 9 + (o.H > 4 ? 0.22 * Math.cos(race.t * 3.4 + o.ph) * Math.sign(Math.sin(race.t * 3.4 + o.ph)) : 0); }
-        else if (o.kind === 'biber' || o.kind === 'virus') { roll = 0.42 * Math.sin(race.t * 5 + o.ph) + kac * 9; yaw = 0.35 * Math.sin(race.t * 2.2 + o.ph); }
+        if (o.kind === 'biber' || o.kind === 'virus' || o.kind === 'kalp') { roll = 0.42 * Math.sin(race.t * 5 + o.ph) + kac * 9; yaw = 0.35 * Math.sin(race.t * 2.2 + o.ph); }
         else { yaw = kars ? Math.PI / 2 : 0; roll = (kars ? race.t * 7 : (o.Y / o.r)) + kac * 9; } // yuvarlananlar yolunca döner
         const h = r * (o.kind === 'biber' ? 1.15 : 0.94) * ez + H; tops.push(at(T, o.X, o.Y, h, yaw, r * (2 - ez), r * ez, r * (2 - ez), pitch, roll)); topInk.push(at(T, o.X, o.Y, h, yaw, r * (2 - ez) * 1.07, r * ez * 1.07, r * (2 - ez) * 1.07, pitch, roll));
         if (!SP.gapAt(T, o.X)) golge.push(at(T, o.X, o.Y, 1.8, 0, r * 2.7 * clamp(1 - H / 260, 0.3, 1), 1));

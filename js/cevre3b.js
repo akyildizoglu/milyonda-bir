@@ -106,9 +106,14 @@
       basil: fuse([0, 1, 2, 3].map((i) => [lo, i % 2 ? '#a6dc4c' : '#8fcb3c', [(i - 1.5) * 23, Math.sin(i * 1.3) * 5, 0], [13.5, 7, 7], [0, 0, Math.cos(i * 1.3) * 0.25]])), // laktobasil zinciri
       tuy: (() => { const g = new THREE.ConeGeometry(1, 1, 4, 4, true); g.translate(0, 0.5, 0); return g; })(),
       tel: (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 5, 6, true); g.translate(0, 0.5, 0); const A = g.attributes.position; for (let i = 0; i < A.count; i++) { const k = 0.28 + 1.1 * Math.abs(A.getY(i) - 0.5) ** 2 * 3; A.setX(i, A.getX(i) * k); A.setZ(i, A.getZ(i) * k); } g.computeVertexNormals(); return g; })(),
-      alyuvar: new THREE.LatheGeometry(rbc, 20), biber: G.biber, virus: G.virus, koyun: G.koyun, cekirdek: G.cekirdek, kor: xs, yildiz: new THREE.OctahedronGeometry(1), top: new THREE.SphereGeometry(1, 16, 12),
+      alyuvar: new THREE.LatheGeometry(rbc, 20), biber: G.biber, virus: G.virus, cekirdek: G.cekirdek, sevgi: SP.M3.kalpGeo(16, 3), gul: SP.M3.gulGeo(),
+      yaprak: fuse([[new THREE.SphereGeometry(1, 7, 4), '#ffffff', [0, 0, 0], [1, 0.12, 0.74], [0, 0, 0.12]]]),
+      kelebek: fuse([[xs, '#5a2340', [0, 0, 0], [0.62, 0.11, 0.11]], ...[-1, 1].flatMap((k) => [[xs, '#ffffff', [0.26, 0.05, k * 0.56], [0.46, 0.05, 0.54], [0, k * -0.5, 0]], [xs, '#ffd9ee', [-0.34, 0.05, k * 0.42], [0.34, 0.05, 0.4], [0, k * 0.5, 0]], [xs, '#ff5f9e', [0.32, 0.09, k * 0.66], [0.17, 0.04, 0.2]]])]),
+      kalpdal: fuse([[-24, 58, 0.34, 15], [2, 92, 0, 20], [25, 66, -0.32, 16]].flatMap(([z, H, e, r]) => [[cyl, '#4fae5c', [0, H * 0.48 - 6, z * 0.55], [3, H, 3], [-e, 0, 0]], [SP.M3.kalpGeo(16, 3), '#ff2e63', [0, H, z], r], [xs, '#3f9a4e', [0, H * 0.4, z * 0.5 + 7], [2, 5, 9], [0.6, 0, 0]]])), // dalında kalpler
+      kor: xs, yildiz: new THREE.OctahedronGeometry(1), top: new THREE.SphereGeometry(1, 16, 12),
       sperm: fuse([[lo, '#fff4e4', [0, 0, 0], [15, 10, 11]], [new THREE.CylinderGeometry(0.7, 3.6, 92, 4, 11, true), '#ffe3d2', [-54, 0, 0], 1, [0, 0, Math.PI / 2]]]),
       yorgun: fuse([[new THREE.SphereGeometry(1, 22, 14), '#fff4e4', [0, 0, 0], [15, 10, 11]], [new THREE.CylinderGeometry(0.7, 3.6, 92, 7, 14, true), '#ffe3d2', [-54, 0, 0], 1, [0, 0, Math.PI / 2]]]), // yoldaki sürü: yakından görülür
+      duz: new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.12, side: THREE.DoubleSide }),
       lam: new THREE.MeshLambertMaterial({ vertexColors: true, color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.12 }),
     };
     // Tüycükler hep birlikte dalgalanır
@@ -225,27 +230,33 @@
       else if (r < 0.66) damar.push({ x, m: plant(x, q, sd, rnd.range(0, 6), rnd.range(0.8, 1.7)), c: rnd.pick(map.bitki[1]) });
       else if (r < 0.95) yel.push({ x, m: plant(x, q, sd, rnd.range(-1.9, -1.2), rnd.range(0.7, 1.7)), c: rnd.pick(map.bitki[2]) });
     }
-    scatter(G.bez, G.lam, bez); scatter(G.damar, G.lam, damar); scatter(G.yelpaze, G.lam, yel);
+    if (map.gul) { // sevgililer günü: bez ağızları gül, kılcallar kalpli dal olur; yol boyunca kenarda güller açar
+      const gul = [...bez, ...damar].map((o) => ({ x: o.x, c: o.c, m: o.m.multiply(M.makeScale(44, 44, 44)) }));
+      for (let x = 260; x < z4 + 500; x += x > z2 && x < z3 ? 84 : 118) for (const sd of [-1, 1]) if (rnd.chance(x < z2 ? 0.3 : 0.12)) yel.push({ x, m: plant(x, rnd.range(0.08, 0.14), sd, -1.55 + rnd.range(-0.5, 0.5), rnd.range(0.55, 0.95)), c: rnd.pick(map.bitki[2]) }); else if (rnd.chance(0.8)) gul.push({ x, m: plant(x + rnd.range(-20, 20), rnd.range(0.05, 0.11), sd, rnd.range(0, 6), rnd.range(15, 25)), c: rnd.pick(map.bitki[0]) });
+      scatter(G.gul, G.lam, gul); scatter(G.kalpdal, G.lam, yel.map((o) => ({ x: o.x, c: o.c, m: o.m.multiply(M.makeRotationY(1.55)) })));
+    } else { scatter(G.bez, G.lam, bez); scatter(G.damar, G.lam, damar); scatter(G.yelpaze, G.lam, yel); }
     // Duvardan duvara gerilen mukus telleri: çoğu haritada serviks, nezlede her yer
-    const tel = [], pc = new THREE.Vector3();
+    const tel = [], susu = [], pc = new THREE.Vector3();
     const ARA = [[300, z1 - 200], [z1 + 220, z2 - 600], [z2 + 300, z3 + 300], [z3 + 500, z4]];
     for (const z of map.tel) for (let x = ARA[z][0]; x < ARA[z][1]; x += z === 1 ? 62 : 104) {
       if (SP.island(T, x) > 0) continue; const q1 = rnd.range(0.26, 0.6), q2 = rnd.range(0.3, 0.95), s1 = rnd.chance(0.5) ? 1 : -1; SP.surface(T, x, 0, 0, F); let a = wall(T, x, q1, s1); if (a.v < 105) continue; local(F, a.u, a.v, pa); const x2 = x + rnd.range(-60, 60); SP.surface(T, x2, 0, 0, F); a = wall(T, x2, q2, -s1); if (a.v < 105) continue; local(F, a.u, a.v, pb);
       V.set(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]); const L = V.length(), r = rnd.range(5, 10); Q.setFromUnitVectors(V2.set(0, 1, 0), V.normalize()); tel.push({ x, m: new THREE.Matrix4().compose(pc.set(...pa), Q, V3.set(r, L, r)), c: rnd.pick(map.renk.perde) });
+      if (map.gul) for (const k of [0.3, 0.5, 0.7]) { SP.surface(T, x, 0, 0, F); if (pa.reduce((h, v, i) => h + (lerp(v, pb[i], k) - F.p[i]) * F.n[i], 0) < 165) continue; susu.push({ x, c: rnd.pick(['#ff2e63', '#ffffff', '#ffd23f']), m: new THREE.Matrix4().makeBasis(V.set(...F.f), V2.set(...F.n), V3.set(...F.s)).setPosition(...pa.map((v, i) => lerp(v, pb[i], k))).scale(V.setScalar(rnd.range(11, 17))) }); } // ipe dizili kalpler, kameranın yolunda değil
     }
+    scatter(G.sevgi, G.duz, susu);
     scatter(G.tel, own(plastic('#ffffff', { transparent: true, opacity: 0.62, shininess: 120, specular: 0xffffff, depthWrite: false })), tel);
 
     // ── Sıvıda yüzenler ──
-    const float = [], put = (kind, x, u, v, s, c) => { SP.surface(T, x, 0, 0, F); float.push({ kind, x, p: local(F, u, v, [0, 0, 0]), s, c, r: rnd.range(0, TAU), w: rnd.range(-0.7, 0.7) }); };
+    const float = [], put = (kind, x, u, v, s, c) => { SP.surface(T, x, 0, 0, F); float.push({ kind, x, p: local(F, u, v, [0, 0, 0]), s, c, yon: Math.atan2(-F.f[2], F.f[0]), r: rnd.range(0, TAU), w: rnd.range(-0.7, 0.7) }); };
     const drift = (kind, a, b, step, size, cols, low = 0.35) => { for (let x = a; x < b; x += rnd.range(0.5, 1.5) * step) { const e = wall(T, x, 0.24, 1), an = rnd.range(0.12, 0.88) * Math.PI, k = rnd.range(low, 0.84), H = SP.roof(T, x); let u = Math.cos(an) * (e.ue + SP.side(T, x)) * k; const v = e.ve + 50 + Math.sin(an) * H * k, isl = SP.island(T, x); if (isl > 2 && Math.abs(u) < isl + 40) u = Math.sign(u || 1) * (isl + 40); put(kind, x, u, v, rnd.range(...size), rnd.pick(cols)); } };
     map.yuzen.forEach((L, z) => L.forEach(([kind, step, size, cols]) => drift(kind, ...ARA[z], step, size, cols)));
     // Yumurtanın çevresinde yıldız gibi dağılan bakım hücreleri
     for (let i = 0; i < 190; i++) { const a = rnd.range(0, TAU), b = Math.acos(rnd.range(-0.25, 1)), d = rnd.range(330, 760), x = LAY.eggX + Math.cos(a) * Math.sin(b) * d, u = Math.sin(a) * Math.sin(b) * d, v = 150 + Math.cos(b) * d; if (x < LAY.eggX + 120 && v < 230) continue; put('hucre', x, u, v, rnd.range(9, 26), rnd.pick(['#ffcf6e', '#ffb562', '#ffe3a0'])); float[float.length - 1].on = d > 420 && x < LAY.eggX + 80; }
     float.sort((a, b) => a.x - b.x);
     const soft = own(plastic('#ffffff', { transparent: true, opacity: 0.5, shininess: 130, specular: 0xffffff, depthWrite: false }));
-    const fl = { basil: pool(G.basil, G.lam, 70), alyuvar: pool(G.alyuvar, own(plastic('#ffffff', { shininess: 40 })), 90), top: pool(G.top, soft, 110), hucre: pool(G.top, own(plastic('#ffffff', { shininess: 60, emissive: '#c46a10', emissiveIntensity: 0.4 })), 200) };
+    const fl = { basil: pool(G.basil, G.lam, 70), alyuvar: pool(G.alyuvar, own(plastic('#ffffff', { shininess: 40 })), 90), top: pool(G.top, soft, 110), hucre: pool(map.gul ? G.sevgi : G.top, own(plastic('#ffffff', { shininess: 60, emissive: '#c46a10', emissiveIntensity: 0.4 })), 200) };
     for (const k of ['kor', 'yildiz']) fl[k] = pool(G[k], own(glow('#ffffff')), 150);
-    for (const k of ['biber', 'virus', 'koyun', 'cekirdek']) fl[k] = pool(G[k], G.lam, 60);
+    for (const k of ['biber', 'virus', 'cekirdek', 'kelebek']) fl[k] = pool(G[k], G.lam, 60); fl.yaprak = pool(G.yaprak, G.duz, 150); fl.sevgi = pool(G.sevgi, own(plastic('#ffffff', { shininess: 110, emissive: '#ff2e63', emissiveIntensity: 0.16 })), 90);
     for (const k in fl) if (k !== 'hucre' && !map.yuzen.some((L) => L.some((q) => q[0] === k))) delete fl[k];
     group.add(...Object.values(fl));
 
@@ -261,7 +272,10 @@
       for (const b of bumps) b.m.visible = b.x > px - 700 && b.x < px + far;
       for (const c of chunks) { c.im.visible = c.b > px - 420 && c.a < px + far - 900; c.im.count = sade ? Math.ceil(c.n * 0.5) : c.n; }
       for (const k in fl) fl[k].begin();
-      let sira = 0; for (const o of float) { if (o.x < px - 500 || (sade && sira++ % 2)) continue; if (o.x > px + far) break; M.makeRotationFromEuler(E.set(o.r + t * o.w, o.r * 2, t * o.w * 0.7)).scale(V.setScalar(o.on ? o.s * (1 - bitis) + 0.001 : o.s)); M.setPosition(o.p[0], o.p[1] + Math.sin(t * 0.9 + o.r) * 14, o.p[2]); fl[o.kind].push(M, o.c); }
+      let sira = 0; for (const o of float) { if (o.x < px - 500 || (sade && sira++ % 2)) continue; if (o.x > px + far) break; let yy = Math.sin(t * 0.9 + o.r) * 14, s = o.on ? o.s * (1 - bitis) + 0.001 : o.s;
+        if (o.kind === 'kelebek') M.makeRotationY(o.yon + Math.sin(t * 0.8 + o.r) * 0.7).multiply(N4.makeRotationZ(1.05)).scale(V.set(s, s, s * (0.25 + 0.75 * Math.abs(Math.cos(t * 9 + o.r * 3))))); // sırtı sana dönük kanat çırpar
+        else { if (o.kind === 'yaprak') { const q = (t * 0.13 + o.r) % 1; yy = 120 * (0.5 - q); s *= Math.sin(q * Math.PI) ** 0.5 + 0.001; } M.makeRotationFromEuler(E.set(o.r + t * o.w, o.r * 2, t * o.w * 0.7)).scale(V.setScalar(s)); } // yapraklar süzülerek düşer
+        M.setPosition(o.p[0], o.p[1] + yy, o.p[2]); fl[o.kind].push(M, o.c); }
       for (const k in fl) fl[k].end();
       swarm.begin(); const n = alive(px) * (sade ? 0.4 : 1), go = race.phase === 'geri' ? 0 : race.t;
       for (let i = 0; i < n; i++) {

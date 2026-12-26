@@ -61,7 +61,7 @@
     if (m.tur === 'gun') { const g = (m.gun = SP.gun()), k = store.get('gun', {}); ({ seed, harita, diff, kural } = g); if (k.no === g.no && k.en && k.en.iz) golge = Object.assign({}, k.en, { ad: 'En iyin' }); }
     else if (m.tur === 'meydan') { ({ seed, harita, diff, kural } = m.k); golge = m.k; }
     else if (m.tur === 'iki') { harita = m.harita || pickMap(); store.set('harita', harita); }
-    else if (m.tur === 'kupa') { const K = (m.K = store.get('kupa', null) || SP.kupaKur(look.diff, tohum())); store.set('kupa', K); harita = K.haritalar[K.i]; diff = K.diff; seed = (K.seed + K.i * 7919) >>> 0; }
+    else if (m.tur === 'kupa') { const K = (m.K = store.get('kupa', null) || SP.kupaKur(look.diff, tohum())); K.haritalar = K.haritalar.map((h) => (SP.MAPS[h] ? h : 'ask')); store.set('kupa', K); harita = K.haritalar[K.i]; diff = K.diff; seed = (K.seed + K.i * 7919) >>> 0; } // eski kupada kaldırılmış harita olabilir
     else { harita = m.harita || pickMap(); store.set('harita', harita); }
     race = SP.createRace({ seed, diff, harita, kural, player: { name: look.name, chrom: look.chrom, color: look.color, acc: look.acc, cls: look.cls }, player2: m.tur === 'iki' ? Object.assign({ chrom: 'X' }, m.p2) : null });
     girdi.iki = race.player2 ? ikili : null; if (girdi.iki) ikili.basla(race); $('hud').classList.toggle('iki', !!race.player2);
@@ -131,11 +131,11 @@
     const me = !!(e.r && e.r.oyuncu), benden = !!(e.by && e.by.oyuncu), no = e.r ? e.r.oyuncu : 0; R.fx(e, race); spiker.event(e, race);
     if (e.type === 'say') { middle(e.n); sound.fx('say'); } else if (e.type === 'basla') { middle('Yüz!'); sound.fx('basla'); setTimeout(() => { $('h-tuslar').classList.add('git'); ikili.tusGizle(); }, store.get('ogrendi', 0) && !race.player2 ? 0 : 5000); setTimeout(() => { if (!$('orta').classList.contains('del')) middle(''); }, 800); }
     else if (e.type === 'topla' && me) { if (e.kind === 'atp') sound.fx('atp'); } else if (e.type === 'dolle') sound.fx('dolle'); else if (e.type === 'dalgaUyari') { if (SP.dalgaDuyulur(race)) sound.fx('uyari'); }
-    else if (e.type === 'dalga' && me) sound.fx(race.harita === 'nezle' ? 'hapsu' : 'dalga'); else if (e.type === 'top') { if (me) sound.fx(race.track.map.top.id); } else if (e.type === 'uyandi') { if (Math.abs(e.x - race.player.x) < 900) sound.fx('uyandi'); } else if (e.type === 'guc' && me) { sound.fx({ turbo: 'turbo', kalkan: 'kalkan', enzim: 'at' }[e.kind]); titre(18); pop(SP.POWERS[e.kind].name, e.kind, SP.POWERS[e.kind].color, no); }
+    else if (e.type === 'dalga' && me) sound.fx({ nezle: 'hapsu', ask: 'gumgum' }[race.harita] || 'dalga'); else if (e.type === 'top') { if (me) sound.fx(race.track.map.top.id); } else if (e.type === 'guc' && me) { sound.fx({ turbo: 'turbo', kalkan: 'kalkan', enzim: 'at' }[e.kind]); titre(18); pop(SP.POWERS[e.kind].name, e.kind, SP.POWERS[e.kind].color, no); }
     else if (e.type === 'supur' && me) { sound.fx('supur', e.n); titre(9); if (e.n > 1) pop(`Savur ×${e.n}`, '', e.n > 4 ? '#ffc93c' : '#ffffff', no); if (e.n === 5) store.set('supurdu', store.get('supurdu', 0) + 1); }
     else if (e.type === 'kilpayi' && me) { sound.fx('kilpayi', e.n); pop(e.n > 1 ? `Kıl payı ×${e.n}` : 'Kıl payı!', '', e.n > 2 ? '#ffc93c' : '#aef6ff', no); }
-    else if (SFX[e.type] && (me || benden)) sound.fx(SFX[e.type]);
-    if (me && TITRE[e.type]) titre(TITRE[e.type]); if (me && POP[e.type]) pop(POP[e.type][0], '', POP[e.type][1], no);
+    else if (SFX[e.type] && (me || benden)) sound.fx(e.type === 'yakala' && race.track.map.gul ? 'opucuk' : SFX[e.type]);
+    if (me && TITRE[e.type]) titre(TITRE[e.type]); if (me && POP[e.type]) { const [yazi, renk] = e.type === 'yakala' && race.track.map.gul ? ['Sarıldı!', '#ff9ccb'] : POP[e.type]; pop(yazi, '', renk, no); }
     if (e.type === 'omuz' && benden) { titre(35); pop(e.n > 1 ? `Omuz ×${e.n}` : 'Omuz!', '', e.n > 2 ? '#ffc93c' : '#ffffff', e.by.oyuncu); }
     if (e.type === 'dolle' && race.player2) { yavasT = 1; titre(90); const [a, b] = [race.player, race.player2].sort((x, y) => x.rank - y.rank); afis(`${a.name} önde!`, `${a.rank}. ${a.name}, ${b.rank}. ${b.name}`, 5); }
     else if (e.type === 'dolle') { const p = race.player; yavasT = 1; titre(me ? [60, 50, 60, 50, 160] : 90); afis(me ? 'Kazandın!' : 'Zar kapandı!', me ? 'Yumurta senin' : p.place ? `${p.place}. oldun` : `${p.rank}. kaldın`, 5); $('h-fark').textContent = ''; }

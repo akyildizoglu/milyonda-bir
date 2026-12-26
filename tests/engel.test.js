@@ -82,11 +82,12 @@ test('girdap yana çeker, ortasına düşen yavaşlar ama durmaz', () => {
   assert.ok(koy(110).p.y > koy(900).p.y + 15, 'çekmedi'); const { p, en } = koy(10); assert.equal(p.stats.girdap, 1); assert.ok(en > 300);
 });
 
-test('derin uykuda akyuvar uyur, turbo uyandırır', () => {
-  const uyuyan = (boost) => { let b; solo({ ang: 0, gas: true, boost }, 0.8, (p, rc) => { p.speed = 500; b = { x: 800, y: 150, hx: 800, hy: 150, vx: 0, vy: 0, r: 45, state: 'devriye', t: 0, ph: 0, hiz: 1, uyku: true }; rc.track.cells = [b]; }); return b; };
-  const sessiz = uyuyan(false), gurultu = uyuyan(true);
-  assert.ok(sessiz.uyku && sessiz.x === 800); assert.ok(!gurultu.uyku);
-  assert.ok(SP.makeTrack(SP.rng(3), 'normal', 'uyku').cells.every((c) => c.uyku));
+test('âşık akyuvar uzaktan görür, sarılınca sayılır, ötekiler görmez', () => {
+  const kos = (ek) => { let kovaladi = false, b; const p = solo((q) => { if (b && b.prey) kovaladi = true; return { ang: 0, gas: true }; }, 0.25, (q, rc) => { q.speed = 400; b = Object.assign({ x: q.x + 640, y: 60, hx: q.x + 640, hy: 60, vx: 0, vy: 0, r: 45, state: 'devriye', t: 0, ph: 0, hiz: 1 }, ek); rc.track.cells = [b]; }); return { p, kovaladi }; };
+  assert.ok(kos({ asik: true, gor: 640 }).kovaladi); assert.ok(!kos({}).kovaladi);
+  const p = solo({ ang: 0, gas: true }, 1.4, (q, rc) => { q.speed = 500; rc.track.cells = [{ x: 700, y: 10, hx: 700, hy: 10, vx: 0, vy: 0, r: 45, state: 'devriye', t: 0, ph: 0, hiz: 1, asik: true, gor: 640 }]; });
+  assert.equal(p.stats.sarildi, 1); assert.equal(p.stats.grabbed, 1);
+  const T = SP.makeTrack(SP.rng(3), 'normal', 'ask'); assert.ok(T.cells.length && T.cells.every((c) => c.asik && c.gor === 640)); assert.ok(SP.makeTrack(SP.rng(3), 'normal', 'sakin').cells.every((c) => !c.asik && c.gor === 460));
 });
 
 // Yorgun sürü: turboyla gelen savurur ve enerji kazanır, turbosuz gelen yavaşlar; ikisi de durmaz

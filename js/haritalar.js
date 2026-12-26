@@ -4,6 +4,7 @@
 //   kesit  bölüm başına [yarı genişlik, düz kısmın payı, kenarın kalkma açısı, yan boşluk, tavan]
 //   viraj  bölge başına [boy en az, en çok, derece en az, en çok], tepe: [en az, en çok] eğim, atla: ek atlamalar [bölge, boşluk]
 //   duzen  bölge başına çıkabilecek engeller ve ağırlıkları (js/parkur.js, DUZEN)
+//   nabiz  kasların açılıp kapanma hızı, muzik: [vuruş süresi, perde, varsa tarz], polis: akyuvarların huyu, gul: duvarlarda güller ve kalpler açar
 //   top    haritanın kendi engeli, yol: yan (kenardan kenara), sek (zıplayarak), kars (üstüne gelerek)
 (function (root) {
   const SP = (root.SP = root.SP || {});
@@ -66,23 +67,25 @@
       },
     },
 
-    uyku: {
-      name: 'Derin Uyku', desc: 'Akyuvarlar uyuyor. Turboyla geçme, uyanırlar.', icon: 'ay', hiz: 1, z: [4900, 10300, 19400, 26900], catal: 3700,
-      kesit: { asit: [285, 0.5, 0.82, 130, 340], serviks: [214, 0.36, 1, 0, 188], rahim: [340, 0.78, 0.36, 600, 720], catal: [335, 0.42, 0.95, 0, 225], oluk: [250, 0.36, 1.05, 0, 215], oda: [430, 0.8, 0.3, 520, 720] },
-      viraj: [[1300, 1600, 50, 72], [1100, 1350, 54, 74], [1800, 2300, 42, 60], [1100, 1400, 55, 78]], tepe: [0.1, 0.16], atla: [[2, 900]], kat: [0, 3, 4, 1, 2],
+    ask: {
+      name: 'Sevgililer Günü', desc: 'Akyuvarlar âşık. Yakalarlarsa sarılırlar.', icon: 'ask', hiz: 1.02, z: [7000, 12300, 19700, 27300], catal: 3000,
+      kesit: { asit: [276, 0.46, 0.88, 90, 300], serviks: [210, 0.36, 1.02, 0, 182], rahim: [335, 0.76, 0.38, 540, 660], catal: [330, 0.42, 0.95, 0, 220], oluk: [246, 0.36, 1.08, 0, 210], oda: [430, 0.8, 0.3, 520, 720] },
+      viraj: [[1150, 1450, 52, 74], [1050, 1300, 56, 78], [1550, 1900, 40, 54], [1000, 1300, 54, 80]], tepe: [0.12, 0.18], atla: [[0, 420], [2, 700]], kat: [0, 3, 4, 1, 2],
       bolge: [
-        ['Esneme Vadisi', pal('#8480e6', '#43379b', '#0c0b36', '#a9dcff', '#2a1f70')], ['Serviks Yastığı', pal('#a077dc', '#552f92', '#150a36', '#e6c4ff', '#331664')],
-        ['Rahim Rüyası', pal('#6391dc', '#30469a', '#060d30', '#92f1ff', '#1c3070')], ['Fallop Ninnisi', pal('#aa9bec', '#5650b0', '#110d40', '#ffebb8', '#352f84')], ['Yumurta', pal('#6a5ed0', '#2f2878', '#070524', '#ffe08a', '#1f1858')]],
-      duzen: [{ top: 4, balon: 3, kapak: 3, sutun: 2, birikinti: 1 }, { kapak: 4, makas: 3, perde: 2, top: 2, balon: 1 }, { polis: 5, top: 4, sutun: 3, girdap: 3, balon: 2, antikor: 1 }, { kapak: 3, makas: 3, top: 3, antikor: 2, balon: 1 }],
-      top: { id: 'koyun', ad: 'koyuna', uyari: 'Koyunları sayma, kaç', r: [30, 38], yol: ['sek', 'sek', 'yan'] },
-      renk: { balon: '#c9a8ff', balonDip: '#5a3ad0', balonIc: '#ffffff', birikinti: '#7a8cff', kopuk: '#d8ccff', cukur: '#6a7cff', perde: ['#d8ccff', '#f4f0ff'], perdeDip: '#6a58c8', dalga: '#9fd8ff' },
-      tuy: ['#c9d2ff', '#dcc4ff', '#bfe0ff', '#fff0c8', '#d8d0ff', '#c0c8ff'], bitki: [['#b8c4ff', '#9aa8ff', '#c8b0ff'], ['#a8b8ff', '#c0a0ff'], ['#a0f0ff', '#c8a8ff', '#8ab8ff', '#ffd8a8']], tel: [1],
-      yuzen: [[['yildiz', 40, [1.6, 5], ['#ffffff', '#ffe9a8', '#a9dcff']], ['top', 190, [6, 16], ['#c9b8ff', '#b0d8ff']]], [['yildiz', 60, [1.5, 4], ['#ffffff', '#e6c4ff']]], [['yildiz', 26, [2, 8], ['#ffffff', '#ffe9a8', '#92f1ff', '#ffc4f0']], ['koyun', 620, [20, 34], ['#ffffff', '#d8e4ff']], ['top', 130, [8, 30], ['#a8c8ff', '#d0b8ff']]], [['yildiz', 40, [1.6, 5], ['#ffffff', '#ffe9a8']]]],
-      polis: { uyur: true }, nabiz: 'nefes', muzik: [1.12, 0.84],
+        ['Kelebekli Vadi', pal('#ff9ccb', '#dc3a8a', '#55103f', '#ffe3f0', '#9c1560')], ['Serviks Randevusu', pal('#e8708f', '#8e1440', '#2c0416', '#ffb9cb', '#5c0a26')],
+        ['Güllü Rahim', pal('#ff93ab', '#a5327c', '#331765', '#ffc7ea', '#6a1a5c')], ['Fallop Serenadı', pal('#ffaeb4', '#d94f7c', '#5e1440', '#ffe2b8', '#a92458')], ['Yumurta', pal('#e070ac', '#7a1b5e', '#280630', '#ffd76e', '#4e0f42')]],
+      duzen: [{ top: 4, polis: 3, balon: 3, birikinti: 2, sutun: 2, girdap: 1 }, { perde: 4, kapak: 3, makas: 3, top: 3 }, { polis: 5, top: 4, sutun: 2, girdap: 3, birikinti: 1, balon: 1 }, { kapak: 4, makas: 3, top: 3, perde: 2, antikor: 1 }],
+      top: { id: 'kalp', ad: 'kırık kalbe', uyari: 'Kırık kalplere çarpma', r: [30, 40], yol: ['sek', 'yan', 'kars'] },
+      renk: { balon: '#8a4a28', balonDip: '#4a1c0a', balonIc: '#ffe0bd', birikinti: '#5e2812', kopuk: '#b8754a', cukur: '#4e1f0c', perde: ['#ff9dd0', '#ffffff'], perdeDip: '#c2185b', dalga: '#ff7ab8' },
+      tuy: ['#ffd6ea', '#ffc2d4', '#ffd0e4', '#ffe9c8', '#ffd3c4', '#ffb8d0'], bitki: [['#ffffff', '#ffd3e2', '#ffb6cb'], ['#ffffff', '#ffc9a8'], ['#ffffff', '#ffc4de']], tel: [1, 3],
+      yuzen: [[['kelebek', 70, [13, 25], ['#ffffff', '#ffd23f', '#8fe4ff', '#ffb0e0', '#c9a0ff']], ['yaprak', 60, [5, 10], ['#ff3d6e', '#ff86b4', '#ffffff']], ['sevgi', 300, [12, 26], ['#ff2e63', '#ffffff', '#ff6fa5']]], [['yaprak', 80, [4, 8], ['#ff3d6e', '#ffb3c8']], ['yildiz', 80, [1.5, 4], ['#ffe9a8', '#ffffff']]],
+        [['sevgi', 105, [12, 42], ['#ff2e63', '#ff6fa5', '#ffffff', '#ffb3d1']], ['yaprak', 40, [6, 13], ['#ff3d6e', '#ff86b4', '#ffffff']], ['yildiz', 70, [2, 6], ['#ffe9a8', '#ffffff']]], [['yildiz', 45, [1.6, 5], ['#ffe9a8', '#ffffff']], ['sevgi', 230, [7, 13], ['#ff2e63', '#ff9cc2', '#ffffff']], ['kelebek', 330, [8, 13], ['#ffd23f', '#ffffff', '#ffb0e0']]]],
+      polis: { asik: true, gor: 640, hiz: 1.4 }, gul: true, nabiz: 1.15, muzik: [0.86, 1, 'vals'],
       soz: {
-        basla: ['Ve başladı... Şşt, sessizce!', 'Yarış başladı, ev sahibi horluyor!'], top: ['{r} koyuna çarptı. Koyun kaçtı, uyku da.', 'Meee! {r} sayıyı şaşırttı!', '{r} yedinci koyunu elle durdurdu!'],
-        uyandi: ['{r} turboya bastı, akyuvar uyandı!', 'Güvenlik uyandı! Kim yaptı? {r} yaptı.'], asit: ['{r} rüya baloncuğunu patlattı, rüya bitti!'], havalan: ['{r} uçuyor! Bu bir rüya, evet!'],
-        dalgaUyari: ['Büyük bir horultu geliyor! Turboya bas!'],
+        basla: ['Ve başladı! 250 milyon talip, tek yumurta!', 'Çiçeğini kapan koştu, yarış başladı!'], top: ['{r} bir kalp kırdı. Zaten kırıktı.', '{r} kırık kalbe çarptı. İkisi de “iyiyim” diyor.', 'Çat! {r} romantizme yandan girdi!'],
+        yakala: ['Âşık akyuvar {r:e} sarıldı, zor bıraktı!', '“Sorun sende değil, bende” dedi {r} ve kaçtı!', 'Akyuvar {r:e} evlenme teklif etti, cevap yüzerek uzaklaştı!'], yapis: ['{r} kurdeleye dolandı, hediye paketi gibi çıktı!'],
+        asit: ['{r} sıcak çikolataya girdi. Bir tek fıstığı eksik.', '{r} çikolatayı yüzüyle tattı!'], havalan: ['{r} uçuyor! Aşağısı çikolata!', '{r:in} ayakları yerden kesildi. Ayağı da yoktu!'],
+        dalgaUyari: ['Kalp güm güm atıyor! Dalga geliyor, turboya bas!'], dalga: ['{r} kalp çarpıntısına bindi, uçuyor!'],
       },
     },
 
@@ -98,7 +101,7 @@
       renk: { balon: '#f3dcb8', balonDip: '#8a5a30', balonIc: '#ffffff', birikinti: '#5a2f18', kopuk: '#fff0d8', cukur: '#6b3a1c', gayzer: '#fff4e2', perde: ['#ffe9c8', '#c98f5a'], perdeDip: '#80502a', dalga: '#ffe0b0' },
       tuy: ['#ffe6c4', '#fff0d8', '#ffd9b8', '#fff0c8', '#f3d0a0', '#e8b888'], bitki: [['#fff0dc', '#e8c49a', '#ffc9a8'], ['#ffd8b0', '#d89a6a'], ['#fff0d0', '#a8f5e0', '#ffcf9a']], tel: [1],
       yuzen: [[['cekirdek', 260, [9, 18], ['#ffffff', '#ffd8b0']], ['top', 110, [4, 14], ['#fff4e0', '#f0d8b8']]], [['top', 90, [4, 12], ['#fff8ea', '#f4dcc0']]], [['top', 50, [8, 34], ['#fffaf0', '#f8e6cc', '#e8fff8']], ['cekirdek', 200, [16, 40], ['#ffffff', '#ffd0a0']]], [['top', 80, [3, 12], ['#fff8e4', '#f4dcb8']], ['cekirdek', 480, [8, 14], ['#ffffff']]]],
-      polis: { hiz: 1.4 }, serit: 1.6, nabiz: 'kalp', muzik: [0.84, 1.06],
+      polis: { hiz: 1.4 }, serit: 1.6, nabiz: 1.35, muzik: [0.84, 1.06],
       soz: {
         basla: ['Ve başladı! Herkes altıncı fincanda!'], top: ['{r} çekirdeğe çarptı, uykusu iyice kaçtı!', 'Orta şekerli bir çarpışma! {r} köpürdü!'],
         asit: ['{r} köpüğü patlattı, bıyık yaptı!'], havalan: ['{r} uçuyor! Aşağısı telve!'], gayzer: ['{r} buharla fırladı!'], dalgaUyari: ['Çarpıntı geliyor! Turboya bas!'], dalga: ['{r} kafein dalgasına bindi, gözünü kırpmıyor!'],

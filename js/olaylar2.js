@@ -17,7 +17,7 @@
     sakin: [[4, 'Kreşte ondan bahsederken “hani şu” dediler. Kimse devamını getiremedi.'], [6, 'Ödev “başımdan geçen ilginç bir olay”dı. Boş kâğıt verdi, dürüstlük ödülü aldı.'], [7, 'Sıradan bir gün dilek tuttu. Kabul oldu, kendisi de fark etmedi.']],
     kebap: [[3, 'Soğan doğranırken hiç ağlamadı. Soğan ağladı.'], [5, 'Doğum günü pastasını şişte istedi. Pastacı denedi, şimdi üç şubesi var.'], [6, 'Ateşi 39 çıktı. Babası bakıp “az pişmiş” dedi.']],
     nezle: [[2, 'Emziği her hapşırıkta karşı apartmana uçtu. Karşı apartman hepsini saklamış, düğününde geri verdi.'], [4, 'Mumları hapşırarak söndürdü. Pastayı kimse yemedi, hepsi ona kaldı.'], [7, 'Burnunu çekerken ritim tutturdu. Okul bandosuna davul olarak alındı.']],
-    uyku: [[2, 'İlk adımını uykusunda attı. Uyandığında banyodaydı, hâlâ oraya niye gittiğini bilmiyor.'], [5, '“Beş dakika daha” dedi. Kalktığında anaokulu bitmişti.'], [6, 'Rüyasında ödevini yaptı. Öğretmen kabul etmedi, rüyasında etmişti.']],
+    ask: [[2, 'Kalp şeklinde kurabiye verdiler. Ucundan ısırdı, “kırdım” diye bir gün ağladı.'], [4, 'Gördüğü herkese sarıldı. Postacı, kapıcı ve bir trafik konisi onu hâlâ sorar.'], [5, 'Annesine kavşaktan çiçek topladı. Belediyenin “HOŞ GELDİNİZ” yazısı o gün “HOŞ” kaldı.']],
     kahve: [[2, 'Beşiğini sallamadılar, kendisi sallanıyordu. Babası ucuna bir ampul bağladı, yandı.'], [4, 'Masalı yarıda kesip sonunu söyledi. Işığı kapattı, babasını uyuttu.'], [6, 'Saklambaç, istop ve yakalamacayı aynı anda oynadı. Üçünü de kazandı, nabzı hâlâ düşmedi.']],
   });
 
@@ -78,6 +78,6 @@
   iz('kilpayi', [10, 'Topu camdan bir parmak ötede durdurdu. Cam o sevinçle kendi kendine çatladı.'], [19, 'Uçağa kapı kapanırken bindi. Uçak kapıyı sırf onun için hep biraz geç kapatıyor.']);
   iz('yapiskan', [10, 'Uhu ile maket yaptı. Üç gün maketle dolaştı, maket gemiydi.'], [18, 'Sinema koltuğundaki sakıza oturdu. Filmi üç seans izledi, sonunda sevdi.']);
   iz('yakalanan', [8, 'Bahçeden erik çaldı. Bahçe kendilerininmiş, dedesi yine de tutanak tuttu.'], [15, 'Kopya kâğıdını ağzına attı. Öğretmen “afiyet olsun” dedi, sorular oradaydı.']);
-  iz('uyandiran', [8, 'Yatılı okulda gece “uyuyor musun?” diye fısıldadı. Bütün kat “artık hayır” dedi.'], [18, 'Kornaya bastı, korna takılı kaldı. İlçe o gün sabahı dörtte karşıladı.']);
+  iz('sarilan', [9, 'Teyzesi sarılınca hiç kıpırdamadı. Teyzesi onu “ne uslu çocuk” diye anlatır, bayılmıştı.'], [15, 'Gol olunca herkes onun üstüne atladı. Golü o atmamıştı, maçta da değildi.']);
   iz('temiz', [6, 'Kum havuzundan tertemiz çıktı. Kum biraz kirlenmiş.'], [17, 'Boyası yaş banka oturdu. Boya ondan çekinip yana kaydı.']);
 })(typeof globalThis !== 'undefined' ? globalThis : window);
