@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Milyonda Bir</title>
+<meta name="claude:search" content="Milyonda Bir, tarayıcıda oynanan Türkçe bir sperm yarışı oyunu. Beş haritada (sıradan bir gün, kebap gecesi, nezle, derin uyku, kahve krizi) serviksten yumurtaya uzanan komik bir 3B yolculuk; engeller her yarışta yeniden dizilir. Oyuncu kendi spermini tasarlar, yedi rakibe karşı gaz ve turboyla yarışır. Yarış bitince ilk üçün ve oyuncunun iyi ya da kötü hayat hikâyesi yazılır. Kuralı her gün değişen günün yarışı, beş yarışlık kupa, aynı ekranda iki kişilik yarış, arkadaşa meydan okuma, soy ağacı ve görevler var. Telefonda sürükleyerek, bilgisayarda klavyeyle oynanır.">
+<meta name="description" content="250 milyon aday, tek yumurta. Spermini yarıştır, ilk üçün ve kendinin nasıl bir hayat yaşadığını oku.">
+<meta name="theme-color" content="#8f1238">
+<meta property="og:title" content="Milyonda Bir">
+<meta property="og:description" content="250 milyon aday, tek yumurta. Spermini yarıştır, büyüyünce ne olduğunu öğren.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://akyildizoglu.github.io/milyonda-bir/">
+<meta property="og:image" content="https://akyildizoglu.github.io/milyonda-bir/simge/onizleme.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Milyonda Bir">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="simge/simge-192.png">
+<link rel="apple-touch-icon" href="simge/simge-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sahne" aria-hidden="true"></canvas>
+
+<main id="menu">
+  <header>
+    <h1>Milyonda Bir</h1>
+    <p>250 milyon aday, tek yumurta. İlk üçün ve senin hayatın yazılır.</p>
+  </header>
+  <form id="kurulum" autocomplete="off">
+    <div id="s-ana">
+      <button class="ana" type="button" id="btn-basla">Yarışa gir<small id="soy-bilgi"></small></button>
+      <div class="modlar">
+        <button type="button" id="btn-gun"><i></i><b>Günün yarışı</b><span id="gun-bilgi"></span></button>
+        <button type="button" id="btn-kupa"><i></i><b id="kupa-ad">Kupa</b><span id="kupa-bilgi">5 harita, 5 yarış</span></button>
+        <button type="button" id="btn-meydan"><i></i><b>Meydan oku</b><span>Yan yana ya da uzaktan</span></button>
+      </div>
+      <fieldset><legend>Harita</legend><div class="haritalar" id="haritalar"></div><p id="harita-aciklama"></p></fieldset>
+      <fieldset class="tek"><legend>Rakipler</legend><div class="zorluk" id="zorluklar"></div></fieldset>
+      <nav class="alt" aria-label="Diğer ekranlar">
+        <button type="button" id="btn-sperm"><i></i><span>Spermim</span></button>
+        <button type="button" id="btn-gorev"><i></i><span>Görevler</span><b id="gorev-say"></b></button>
+        <button type="button" id="btn-album"><i></i><span>Hayatlar</span><b id="album-say"></b></button>
+        <button type="button" id="btn-ayar"><i></i><span>Ayarlar</span></button>
+      </nav>
+    </div>
+    <div id="s-sperm" hidden>
+      <div class="ust"><h2>Spermim</h2><button type="button" class="tamam" id="btn-tamam">Tamam</button></div>
+      <div class="kaydir">
+        <div class="satir ad">
+          <label for="ad">Adı</label>
+          <input id="ad" name="ad" maxlength="14" value="Umut" spellcheck="false" enterkeyhint="done">
+          <fieldset class="ikili" aria-label="Kromozom">
+            <label><input type="radio" name="chrom" id="chrom-x" value="X"><span>X</span></label>
+            <label><input type="radio" name="chrom" id="chrom-y" value="Y" checked><span>Y</span></label>
+          </fieldset>
+        </div>
+        <fieldset><legend>Renk</legend><div class="renkler" id="renkler"></div></fieldset>
+        <fieldset><legend>Aksesuar</legend><div class="akslar" id="akslar"></div></fieldset>
+        <fieldset><legend>Kuyruk izi</legend><div class="izler" id="izler"></div></fieldset>
+        <fieldset id="siniflar"><legend>Yüzme tarzı</legend><div class="siniflar"></div></fieldset>
+      </div>
+    </div>
+  </form>
+</main>
+
+<div id="hud" hidden>
+  <div id="t-alan"></div>
+  <div id="gozler"></div>
+  <div class="sira" aria-hidden="true"><b id="h-sira">8</b><span>/8</span></div>
+  <div class="yol" aria-hidden="true"><div id="h-bolgeler"></div><div id="h-noktalar"></div></div>
+  <div class="sag">
+    <div class="sayac"><b id="h-sure">0:00,0</b><span id="h-fark"></span><span><i id="h-kalan">250.000.000</i> kaldı</span></div>
+    <button type="button" class="simge ses-dugme" aria-label="Sesi aç veya kapat"></button>
+    <button type="button" class="simge" id="btn-dur" aria-label="Duraklat"></button>
+  </div>
+  <p id="spiker" role="status"></p>
+  <div id="afis"><b></b><span></span></div>
+  <div id="orta" aria-live="assertive"></div>
+  <div id="h-del"><i></i></div>
+  <div id="pop" aria-hidden="true"></div>
+  <div id="ogret" hidden><i></i><b></b></div>
+  <div class="tuslik" id="h-tuslar" aria-hidden="true"><span><kbd>↑</kbd>Gaz</span><span><kbd>↓</kbd>Fren</span><span><kbd>←</kbd><kbd>→</kbd>Dön</span><span><kbd>Boşluk</kbd>Turbo</span></div>
+  <div class="kadran" id="h-kadran" aria-hidden="true"><div><b id="h-hiz">0</b><small>mm/dk</small></div></div>
+  <div id="t-yon" aria-hidden="true"><i></i><i></i><b></b></div>
+  <button type="button" id="t-sol" class="t" aria-label="Sola dön"></button>
+  <button type="button" id="t-sag" class="t" aria-label="Sağa dön"></button>
+  <button type="button" id="t-fren" class="t">Fren</button>
+  <button type="button" id="t-turbo" class="t"><span>Turbo</span></button>
+</div>
+
+<div id="dogum" hidden><canvas id="dogum-sahne" aria-hidden="true"></canvas><p id="dogum-yazi"></p><button type="button" id="btn-gec">Geç</button></div>
+
+<main id="ara" hidden></main>
+<main id="sonuc" hidden></main>
+
+<dialog id="d-nasil" aria-labelledby="nasil-baslik"></dialog>
+<dialog id="d-album" aria-labelledby="album-baslik"></dialog>
+<dialog id="d-gorev" aria-labelledby="gorev-baslik"></dialog>
+<dialog id="d-ayar" aria-labelledby="ayar-baslik"></dialog>
+<dialog id="d-hayat" aria-labelledby="hayat-baslik"></dialog>
+<dialog id="d-paylas" aria-labelledby="paylas-baslik"></dialog>
+<dialog id="d-gun" aria-labelledby="gun-baslik"></dialog>
+<dialog id="d-meydan" aria-labelledby="meydan-baslik"></dialog>
+<dialog id="d-iki" aria-labelledby="iki-baslik"></dialog>
+<dialog id="d-dur" aria-labelledby="dur-baslik">
+  <h2 id="dur-baslik">Mola</h2>
+  <p>Diğer 249.999.999 sperm de nefesleniyor.</p>
+  <div class="dugmeler"><button type="button" class="ana" id="btn-devam">Devam et</button><button type="button" id="btn-bastan">Baştan başla</button><button type="button" id="btn-ayar2">Ayarlar</button><button type="button" id="btn-menu">Menüye dön</button></div>
+</dialog>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/turkce.js"></script>
+<script src="js/veri.js"></script>
+<script src="js/haritalar.js"></script>
+<script src="js/parkur.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/kayit.js"></script>
+<script src="js/meslekler.js"></script>
+<script src="js/meslekler2.js"></script>
+<script src="js/meslekler3.js"></script>
+<script src="js/olaylar.js"></script>
+<script src="js/olaylar2.js"></script>
+<script src="js/hikaye.js"></script>
+<script src="js/portre.js"></script>
+<script src="js/cizim.js"></script>
+<script src="js/model3b.js"></script>
+<script src="js/dunya3b.js"></script>
+<script src="js/cevre3b.js"></script>
+<script src="js/sahne3b.js"></script>
+<script src="js/ses.js"></script>
+<script src="js/spiker.js"></script>
+<script src="js/girdi.js"></script>
+<script src="js/ikili.js"></script>
+<script src="js/paylas.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/oyun.js"></script>
+</body>
+</html>
